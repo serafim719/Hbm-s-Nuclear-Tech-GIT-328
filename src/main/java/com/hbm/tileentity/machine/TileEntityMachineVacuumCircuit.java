@@ -6,15 +6,19 @@ import java.util.List;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.dim.trait.CBT_Atmosphere;
 import com.hbm.handler.atmosphere.ChunkAtmosphereManager;
+import com.hbm.interfaces.IControlReceiver;
 import com.hbm.inventory.UpgradeManagerNT;
-import com.hbm.inventory.RecipesCommon.AStack;
 import com.hbm.inventory.container.ContainerVacuumCircuit;
+import com.hbm.inventory.fluid.Fluids;
+import com.hbm.inventory.fluid.tank.FluidTank;
 import com.hbm.inventory.gui.GUIVacuumCircuit;
-import com.hbm.inventory.recipes.VacuumCircuitRecipes;
-import com.hbm.inventory.recipes.VacuumCircuitRecipes.VacuumCircuitRecipe;
+import com.hbm.inventory.recipes.loader.GenericRecipe;
+import com.hbm.items.ModItems;
 import com.hbm.items.machine.ItemMachineUpgrade;
 import com.hbm.items.machine.ItemMachineUpgrade.UpgradeType;
 import com.hbm.lib.Library;
+import com.hbm.module.machine.ModuleMachineVacuumCircuit;
+import com.hbm.module.portmanager.ModulePortManFluidAdaptive;
 import com.hbm.module.portmanager.ModulePortManPower;
 import com.hbm.packet.PacketDispatcher;
 import com.hbm.packet.toclient.AuxParticlePacketNT;
@@ -25,13 +29,13 @@ import com.hbm.tileentity.TilePort.PortDef;
 import com.hbm.util.i18n.I18nUtil;
 
 import api.hbm.energymk2.IEnergyReceiverMK2;
+import api.hbm.fluidmk2.IFluidStandardReceiverMK2;
 import cpw.mods.fml.common.network.NetworkRegistry.TargetPoint;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.Container;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.AxisAlignedBB;
@@ -39,16 +43,13 @@ import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
-public class TileEntityMachineVacuumCircuit extends TileEntityMachineBase implements IEnergyReceiverMK2, IGUIProvider, IUpgradeInfoProvider {
+public class TileEntityMachineVacuumCircuit extends TileEntityMachineBase implements IEnergyReceiverMK2, IFluidStandardReceiverMK2, IControlReceiver, IGUIProvider, IUpgradeInfoProvider {
 
 	public long power;
 	public long maxPower = 2_000;
-	public long consumption;
 
-	public int progress;
-	public int processTime = 1;
-
-	private VacuumCircuitRecipe recipe;
+	public FluidTank[] inputTanks;
+	public ModuleMachineVacuumCircuit circuitModule;
 	public ItemStack display;
 
 	public boolean canOperate = true;
@@ -56,11 +57,21 @@ public class TileEntityMachineVacuumCircuit extends TileEntityMachineBase implem
 	public UpgradeManagerNT upgradeManager = new UpgradeManagerNT();
 
 	protected ModulePortManPower modulePowerPorts;
+	protected ModulePortManFluidAdaptive moduleFluidPorts;
 
 	public TileEntityMachineVacuumCircuit() {
-		super(8);
+		super(22);
+
+		this.inputTanks = new FluidTank[3];
+		for(int i = 0; i < 3; i++) this.inputTanks[i] = new FluidTank(Fluids.NONE, 8_000);
+
+		this.circuitModule = new ModuleMachineVacuumCircuit(0, this, slots)
+				.itemInput(4)
+				.itemOutput(13)
+				.fluidInput(inputTanks[0], inputTanks[1], inputTanks[2]);
 
 		modulePowerPorts = new ModulePortManPower(this);
+		moduleFluidPorts = new ModulePortManFluidAdaptive(this).setInputTanks(inputTanks);
 	}
 
 
@@ -73,7 +84,7 @@ public class TileEntityMachineVacuumCircuit extends TileEntityMachineBase implem
 	public void setInventorySlotContents(int i, ItemStack stack) {
 		super.setInventorySlotContents(i, stack);
 
-		if(stack != null && stack.getItem() instanceof ItemMachineUpgrade && i >= 6 && i <=7) {
+		if(stack != null && stack.getItem() instanceof ItemMachineUpgrade && i >= 2 && i <= 3) {
 			worldObj.playSoundEffect(xCoord + 0.5, yCoord + 0.5, zCoord + 0.5, "hbm:item.upgradePlug", 1.0F, 1.0F);
 		}
 	}
@@ -83,118 +94,55 @@ public class TileEntityMachineVacuumCircuit extends TileEntityMachineBase implem
 
 		if(!worldObj.isRemote) {
 			modulePowerPorts.update(getPorts());
+			moduleFluidPorts.update(getPorts());
 
 			CBT_Atmosphere atmosphere = ChunkAtmosphereManager.proxy.getAtmosphere(worldObj, xCoord, yCoord, zCoord);
 			canOperate = atmosphere == null || atmosphere.getPressure() <= 0.001;
 
-			this.power = Library.chargeTEFromItems(slots, 5, this.getPower(), this.getMaxPower());
-			recipe = VacuumCircuitRecipes.getRecipe(new ItemStack[] {slots[0], slots[1], slots[2], slots[3]});
-			long intendedMaxPower;
+			this.power = Library.chargeTEFromItems(slots, 0, this.getPower(), this.getMaxPower());
 
-
-
-			upgradeManager.checkSlots(this, slots, 6, 7);
+			upgradeManager.checkSlots(this, slots, 2, 3);
 			int redLevel = upgradeManager.getLevel(UpgradeType.SPEED);
 			int blueLevel = upgradeManager.getLevel(UpgradeType.POWER);
 
-			if(recipe != null) {
-				this.processTime = recipe.duration - (recipe.duration * redLevel / 6) + (recipe.duration * blueLevel / 3);
-				this.consumption = recipe.consumption + (recipe.consumption * redLevel) - (recipe.consumption * blueLevel / 6);
-				intendedMaxPower = recipe.consumption * 20;
+			double speed = 1D / (1D - redLevel / 6D + blueLevel / 3D);
+			double pow = 1D + redLevel - blueLevel / 6D;
 
-				if(canProcess(recipe)) {
-					this.progress++;
-					this.power -= this.consumption;
+			circuitModule.update(speed, pow, canOperate, slots[1]);
+			if(circuitModule.markDirty) this.markDirty();
 
-					if(progress >= processTime) {
-						this.progress = 0;
-						this.consumeItems(recipe);
+			GenericRecipe recipe = circuitModule.getRecipe();
+			this.maxPower = Math.max(recipe != null ? recipe.power * 20 : 2_000, power);
 
-						if(slots[4] == null) {
-							slots[4] = recipe.output.copy();
-						} else {
-							slots[4].stackSize += recipe.output.stackSize;
-						}
-
-						this.markDirty();
-					}
-
-					if(worldObj.getTotalWorldTime() % 20 == 0) {
-						ForgeDirection dir = ForgeDirection.getOrientation(this.getBlockMetadata() - 10);
-						ForgeDirection rot = dir.getRotation(ForgeDirection.UP);
-						NBTTagCompound dPart = new NBTTagCompound();
-						dPart.setString("type", "tau");
-						dPart.setByte("count", (byte) 3);
-						PacketDispatcher.wrapper.sendToAllAround(new AuxParticlePacketNT(dPart, xCoord + 0.5 + dir.offsetX * 0.625 + rot.offsetX * 0.5, yCoord + 1.25, zCoord + 0.5 + dir.offsetZ * 0.625 + rot.offsetZ * 0.5), new TargetPoint(worldObj.provider.dimensionId, xCoord, yCoord, zCoord, 25));
-					}
-				} else {
-					this.progress = 0;
-				}
-
-			} else {
-				this.progress = 0;
-				this.consumption = 100;
-				intendedMaxPower = 2000;
+			if(circuitModule.didProcess && worldObj.getTotalWorldTime() % 20 == 0) {
+				ForgeDirection dir = ForgeDirection.getOrientation(this.getBlockMetadata() - 10);
+				ForgeDirection rot = dir.getRotation(ForgeDirection.UP);
+				NBTTagCompound dPart = new NBTTagCompound();
+				dPart.setString("type", "tau");
+				dPart.setByte("count", (byte) 3);
+				PacketDispatcher.wrapper.sendToAllAround(new AuxParticlePacketNT(dPart, xCoord + 0.5 + dir.offsetX * 0.625 + rot.offsetX * 0.5, yCoord + 1.25, zCoord + 0.5 + dir.offsetZ * 0.625 + rot.offsetZ * 0.5), new TargetPoint(worldObj.provider.dimensionId, xCoord, yCoord, zCoord, 25));
 			}
-
-			this.maxPower = Math.max(intendedMaxPower, power);
 
 			this.networkPackNT(25);
 		}
 	}
 
-	public boolean canProcess(VacuumCircuitRecipe recipe) {
-		if(!canOperate) return false;
-
-		if(this.power < this.consumption) return false;
-
-		if(slots[4] != null) {
-			if(slots[4].getItem() != recipe.output.getItem()) return false;
-			if(slots[4].getItemDamage() != recipe.output.getItemDamage()) return false;
-			if(slots[4].stackSize + recipe.output.stackSize > slots[4].getMaxStackSize()) return false;
-		}
-
-		return true;
-	}
-
-	public void consumeItems(VacuumCircuitRecipe recipe) {
-
-		for(AStack aStack : recipe.wafer) {
-			for(int i = 0; i < 2; i++) {
-				ItemStack stack = slots[i];
-				if(aStack.matchesRecipe(stack, true) && stack.stackSize >= aStack.stacksize) { this.decrStackSize(i, aStack.stacksize); break; }
-			}
-		}
-
-		for(AStack aStack : recipe.pcb) {
-			for(int i = 2; i < 4; i++) {
-				ItemStack stack = slots[i];
-				if(aStack.matchesRecipe(stack, true) && stack.stackSize >= aStack.stacksize) { this.decrStackSize(i, aStack.stacksize); break; }
-			}
-		}
-
-	}
-
 	@Override
 	public boolean isItemValidForSlot(int slot, ItemStack stack) {
-		if(slot < 2) {
-			for(int i = 0; i < 2; i++) if(i != slot && slots[i] != null && slots[i].isItemEqual(stack)) return false;
-			for(AStack t : VacuumCircuitRecipes.wafer) if(t.matchesRecipe(stack, true)) return true;
-		} else if(slot < 4) {
-			for(int i = 2; i < 4; i++) if(i != slot && slots[i] != null && slots[i].isItemEqual(stack)) return false;
-			for(AStack t : VacuumCircuitRecipes.pcb) if(t.matchesRecipe(stack, true)) return true;
-		}
-		return false;
+		if(slot == 0) return true;
+		if(slot == 1) return stack.getItem() == ModItems.blueprints;
+		if(slot >= 2 && slot <= 3) return this.isUpgradeValid(stack);
+		return circuitModule.isItemValid(slot, stack);
 	}
 
 	@Override
 	public boolean canExtractItem(int i, ItemStack itemStack, int j) {
-		return i == 4;
+		return i >= 13 || circuitModule.isSlotClogged(i);
 	}
 
 	@Override
 	public int[] getAccessibleSlotsFromSide(int side) {
-		return new int[] { 0, 1, 2, 3, 4 };
+		return new int[] { 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21 };
 	}
 
 	protected PortDef[] cachedPorts;
@@ -220,60 +168,47 @@ public class TileEntityMachineVacuumCircuit extends TileEntityMachineBase implem
 	public void serialize(ByteBuf buf) {
 		super.serialize(buf);
 
+		for(FluidTank tank : inputTanks) tank.serialize(buf);
 		buf.writeLong(power);
 		buf.writeLong(maxPower);
-		buf.writeLong(consumption);
-		buf.writeInt(progress);
-		buf.writeInt(processTime);
 		buf.writeBoolean(canOperate);
-
-		if(recipe != null) {
-			buf.writeBoolean(true);
-			buf.writeInt(Item.getIdFromItem(recipe.output.getItem()));
-			buf.writeInt(recipe.output.getItemDamage());
-		} else {
-			buf.writeBoolean(false);
-		}
+		buf.writeBoolean(circuitModule.didProcess);
+		circuitModule.serialize(buf);
 	}
 
 	@Override
 	public void deserialize(ByteBuf buf) {
 		super.deserialize(buf);
 
+		for(FluidTank tank : inputTanks) tank.deserialize(buf);
 		power = buf.readLong();
 		maxPower = buf.readLong();
-		consumption = buf.readLong();
-		progress = buf.readInt();
-		processTime = buf.readInt();
 		canOperate = buf.readBoolean();
+		circuitModule.didProcess = buf.readBoolean();
+		circuitModule.deserialize(buf);
 
-		if(buf.readBoolean()) {
-			int id = buf.readInt();
-			int meta = buf.readInt();
-			display = new ItemStack(Item.getItemById(id), 1, meta);
-		} else {
-			display = null;
-		}
+		GenericRecipe recipe = circuitModule.getRecipe();
+		display = circuitModule.didProcess && recipe != null ? recipe.getIcon() : null;
 	}
 
 	@Override
 	public void readFromNBT(NBTTagCompound nbt) {
 		super.readFromNBT(nbt);
 
+		for(int i = 0; i < 3; i++) this.inputTanks[i].readFromNBT(nbt, "i" + i);
 		this.power = nbt.getLong("power");
 		this.maxPower = nbt.getLong("maxPower");
-		this.progress = nbt.getInteger("progress");
-		this.processTime = nbt.getInteger("processTime");
+		this.circuitModule.readFromNBT(nbt);
 	}
 
 	@Override
 	public void writeToNBT(NBTTagCompound nbt) {
 		super.writeToNBT(nbt);
 
+		for(int i = 0; i < 3; i++) this.inputTanks[i].writeToNBT(nbt, "i" + i);
 		nbt.setLong("power", power);
 		nbt.setLong("maxPower", maxPower);
-		nbt.setInteger("progress", progress);
-		nbt.setInteger("processTime", processTime);
+		this.circuitModule.writeToNBT(nbt);
 	}
 
 	@Override
@@ -291,6 +226,19 @@ public class TileEntityMachineVacuumCircuit extends TileEntityMachineBase implem
 		return maxPower;
 	}
 
+
+	@Override public FluidTank[] getReceivingTanks() { return inputTanks; }
+	@Override public FluidTank[] getAllTanks() { return inputTanks; }
+
+	@Override public boolean hasPermission(EntityPlayer player) { return this.isUseableByPlayer(player); }
+
+	@Override
+	public void receiveControl(EntityPlayer player, NBTTagCompound data) {
+		if(data.hasKey("index") && data.hasKey("selection") && data.getInteger("index") == 0) {
+			this.circuitModule.setRecipe(data.getString("selection"), false);
+			this.markChanged();
+		}
+	}
 
 	@Override
 	public Container provideContainer(int ID, EntityPlayer player, World world, int x, int y, int z) {

@@ -85,7 +85,7 @@ public abstract class SerializableRecipe {
 		//AFTER Assembler
 		recipeHandlers.add(new AnvilRecipes());
 		recipeHandlers.add(new AlkylationRecipes());
-		recipeHandlers.add(new VacuumCircuitRecipes());
+		recipeHandlers.add(VacuumCircuitRecipes.INSTANCE);
 		recipeHandlers.add(new PedestalRecipes());
 		recipeHandlers.add(new AnnihilatorRecipes());
 		recipeHandlers.add(new AtmosphereRecipes());

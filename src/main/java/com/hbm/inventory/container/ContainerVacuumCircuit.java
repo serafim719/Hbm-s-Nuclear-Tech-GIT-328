@@ -1,89 +1,73 @@
 package com.hbm.inventory.container;
 
-import com.hbm.inventory.RecipesCommon.AStack;
 import com.hbm.inventory.SlotCraftingOutput;
 import com.hbm.inventory.SlotNonRetarded;
-import com.hbm.inventory.SlotUpgrade;
-import com.hbm.inventory.recipes.VacuumCircuitRecipes;
 import com.hbm.items.ModItems;
 import com.hbm.items.machine.ItemMachineUpgrade;
-import com.hbm.tileentity.machine.TileEntityMachineVacuumCircuit;
+import com.hbm.util.InventoryUtil;
 
 import api.hbm.energymk2.IBatteryItem;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.InventoryPlayer;
-import net.minecraft.inventory.Container;
+import net.minecraft.inventory.IInventory;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
 
-public class ContainerVacuumCircuit extends ContainerValidated {
+public class ContainerVacuumCircuit extends ContainerBase {
 
-	private TileEntityMachineVacuumCircuit sucker;
+	public ContainerVacuumCircuit(InventoryPlayer invPlayer, IInventory machine) {
+		super(invPlayer, machine);
 
-	public ContainerVacuumCircuit(InventoryPlayer playerInv, TileEntityMachineVacuumCircuit tile) {
-		sucker = tile;
-		
-		//Inputs
-		for(int i = 0; i < 2; i++) for(int j = 0; j < 2; j++) this.addSlotToContainer(new SlotNonRetarded(tile, i * 2 + j, 26 + j * 18, 18 + i * 18));
-		//Output
-		this.addSlotToContainer(new SlotCraftingOutput(playerInv.player, tile, 4, 98, 27));
-		//Battery
-		this.addSlotToContainer(new Slot(tile, 5, 143, 72));
+		// Battery
+		this.addSlotToContainer(new SlotNonRetarded(machine, 0, 152, 81));
+		// Blueprint
+		this.addSlotToContainer(new SlotNonRetarded(machine, 1, 35, 126));
+		// Upgrades
+		this.addSlots(machine, 2, 152, 108, 2, 1);
+		// Input
+		this.addSlots(machine, 4, 8, 27, 3, 3);
+		// Output
+		this.addOutputSlots(invPlayer.player, machine, 13, 80, 27, 3, 3);
 
-		//Upgrades
-		this.addSlotToContainer(new SlotUpgrade(tile, 6, 89, 72));
-		this.addSlotToContainer(new SlotUpgrade(tile, 7, 107, 72));
-
-		for(int i = 0; i < 3; i++) {
-			for(int j = 0; j < 9; j++) {
-				this.addSlotToContainer(new Slot(playerInv, j + i * 9 + 9, 8 + j * 18, 122 + i * 18));
-			}
-		}
-
-		for(int i = 0; i < 9; i++) {
-			this.addSlotToContainer(new Slot(playerInv, i, 8 + i * 18, 180));
-		}
+		this.playerInv(invPlayer, 8, 174);
 	}
 
 	@Override
 	public ItemStack transferStackInSlot(EntityPlayer player, int index) {
-		ItemStack rStack = null;
+		ItemStack slotOriginal = null;
 		Slot slot = (Slot) this.inventorySlots.get(index);
 
 		if(slot != null && slot.getHasStack()) {
-			ItemStack stack = slot.getStack();
-			rStack = stack.copy();
+			ItemStack slotStack = slot.getStack();
+			slotOriginal = slotStack.copy();
 
-			if(index <= 7) {
-				if(!this.mergeItemStack(stack, 8, this.inventorySlots.size(), true)) {
+			if(index <= tile.getSizeInventory() - 1) {
+				SlotCraftingOutput.checkAchievements(player, slotStack);
+				if(!this.mergeItemStack(slotStack, tile.getSizeInventory(), this.inventorySlots.size(), true)) {
 					return null;
 				}
 			} else {
-				
-				if(rStack.getItem() instanceof IBatteryItem || rStack.getItem() == ModItems.battery_creative) {
-					if(!this.mergeItemStack(stack, 5, 6, false)) return null;
-				} else if(rStack.getItem() instanceof ItemMachineUpgrade ) {
-					if(!this.mergeItemStack(stack, 6, 8, false)) return null;
+
+				if(slotOriginal.getItem() instanceof IBatteryItem || slotOriginal.getItem() == ModItems.battery_creative) {
+					if(!this.mergeItemStack(slotStack, 0, 1, false)) return null;
+				} else if(slotOriginal.getItem() == ModItems.blueprints) {
+					if(!this.mergeItemStack(slotStack, 1, 2, false)) return null;
+				} else if(slotOriginal.getItem() instanceof ItemMachineUpgrade) {
+					if(!this.mergeItemStack(slotStack, 2, 4, false)) return null;
 				} else {
-					for(AStack t : VacuumCircuitRecipes.wafer) if(t.matchesRecipe(stack, false)) if(!this.mergeItemStack(stack, 0, 2, false)) return null;
-					for(AStack t : VacuumCircuitRecipes.pcb) if(t.matchesRecipe(stack, false)) if(!this.mergeItemStack(stack, 2, 4, false)) return null;
-					return null;
+					if(!InventoryUtil.mergeItemStack(this.inventorySlots, slotStack, 4, 13, false)) return null;
 				}
 			}
 
-			if(stack.stackSize == 0) {
-				slot.putStack((ItemStack) null);
+			if(slotStack.stackSize == 0) {
+				slot.putStack(null);
 			} else {
 				slot.onSlotChanged();
 			}
+
+			slot.onPickupFromSlot(player, slotStack);
 		}
 
-		return rStack;
+		return slotOriginal;
 	}
-
-	@Override
-	public boolean canInteractWith(EntityPlayer player) {
-		return sucker.isUseableByPlayer(player);
-	}
-
 }
