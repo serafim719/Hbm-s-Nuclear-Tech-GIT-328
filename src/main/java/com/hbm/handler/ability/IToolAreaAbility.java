@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import com.hbm.blocks.ModBlocks;
 import com.hbm.config.ToolConfig;
 import com.hbm.blocks.generic.BlockRichOre;
 import com.hbm.explosion.ExplosionNT;
@@ -117,6 +118,9 @@ public interface IToolAreaAbility extends IBaseAbility {
 			}
 
 			if(b == Blocks.netherrack && !ToolConfig.recursiveNetherrack) {
+				return false;
+			}
+			if(b == ModBlocks.stone_resource) {
 				return false;
 			}
 
