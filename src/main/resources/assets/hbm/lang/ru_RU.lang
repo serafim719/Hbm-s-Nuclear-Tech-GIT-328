@@ -6289,6 +6289,10 @@ hbmpseudofluid.minsolsep=Отделённый минеральный шлам
 hbmfluid.earthair=Насыщенный кислородом сжатый воздух
 hbmfluid.lithydro=Гидроксид лития
 hbmfluid.lithcarbonate=Бикарбонат лития
+hbmfluid.bromine_solution=Раствор брома
+hbmfluid.oxygen_gas=Газообразный кислород
+hbmfluid.hydrogen_gas=Газообразный водород
+hbmfluid.hematite_solution=Раствор гематита
 
 // Ores //
 tile.ore_iron.name=Железная руда

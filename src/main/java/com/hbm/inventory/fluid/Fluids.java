@@ -257,6 +257,10 @@ public class Fluids {
 	public static FluidType DHC;
 	public static FluidType LITHYDRO;
 	public static FluidType LITHCARBONATE;
+	public static FluidType BROMINE_SOLUTION;
+	public static FluidType OXYGEN_GAS;
+	public static FluidType HYDROGEN_GAS;
+	public static FluidType HEMATITE_SOLUTION;
 
 	/* Legacy names for compatibility purposes */
 	@Deprecated public static FluidType ACID;	//JAOPCA uses this, apparently
@@ -541,6 +545,10 @@ public class Fluids {
 		AIRBLAST =				new FluidType("AIRBLAST",			0xFFDADA, 0, 3, 0, EnumSymbol.NONE).setTemp(1_200).addTraits(GASEOUS);
 		FLUE =					new FluidType("FLUE",				0x131313, 1, 4, 1, EnumSymbol.NONE).addContainers(new CD_Gastank(0xFF4545, 0xFFE97F)).addTraits(new FT_Flammable(25_000), GASEOUS, new FT_Polluting().burn(PollutionType.SOOT, SOOT_GAS).release(PollutionType.SOOT, SOOT_GAS * 5));
 		TITANIUM_TETRACHLORIDE =new FluidType("TITANIUM_TETRACHLORIDE",0xDBF796, 3, 0, 2, EnumSymbol.NOWATER).addContainers(new CD_Canister(0xE1E549)).addTraits(LIQUID);
+		BROMINE_SOLUTION =		new FluidType("BROMINE_SOLUTION",	0xA52A2A, 1, 0, 2, EnumSymbol.ACID).addTraits(LIQUID, new FT_Corrosive(1));
+		OXYGEN_GAS =			new FluidType("OXYGEN_GAS",			0xE1EFFF, 0, 0, 0, EnumSymbol.OXIDIZER).addTraits(GASEOUS);
+		HYDROGEN_GAS =			new FluidType("HYDROGEN_GAS",		0xF0CAF3, 0, 4, 0, EnumSymbol.NONE).addTraits(GASEOUS);
+		HEMATITE_SOLUTION =		new FluidType("HEMATITE_SOLUTION",	0x8B2500, 1, 0, 1, EnumSymbol.ACID).addTraits(LIQUID, new FT_Corrosive(1));
 		
 		// ^ ^ ^ ^ ^ ^ ^ ^
 		//ADD NEW FLUIDS HERE
@@ -600,11 +608,13 @@ public class Fluids {
 		metaOrder.add(THORIUM_SALT_DEPLETED);
 		//pure elements, cyogenic gasses
 		metaOrder.add(HYDROGEN);
+		metaOrder.add(HYDROGEN_GAS);
 		metaOrder.add(DEUTERIUM);
 		metaOrder.add(TRITIUM);
 		metaOrder.add(HELIUM3);
 		metaOrder.add(HELIUM4);
 		metaOrder.add(OXYGEN);
+		metaOrder.add(OXYGEN_GAS);
 		metaOrder.add(CHLORINE);
 		metaOrder.add(FLUORINE);
 		metaOrder.add(MERCURY);
@@ -693,6 +703,7 @@ public class Fluids {
 		metaOrder.add(PEROXIDE);
 		metaOrder.add(SULFURIC_ACID);
 		metaOrder.add(BROMINE);
+		metaOrder.add(BROMINE_SOLUTION);
 		metaOrder.add(URANIUM_BROMIDE);
 		metaOrder.add(THORIUM_BROMIDE);
 		metaOrder.add(AQUEOUS_COPPER);
@@ -743,6 +754,7 @@ public class Fluids {
 		metaOrder.add(BAUXITE_SOLUTION);
 		metaOrder.add(ALUMINA);
 		metaOrder.add(AQUEOUS_NICKEL);
+		metaOrder.add(HEMATITE_SOLUTION);
 		metaOrder.add(TITANIUM_TETRACHLORIDE);
 		metaOrder.add(CONCRETE);
 		//solutions and working fluids

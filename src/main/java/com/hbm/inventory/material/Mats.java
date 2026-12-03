@@ -201,7 +201,7 @@ public class Mats {
 
 	//Space extension alloys
 	public static final NTMMaterial MAT_GAAS		= makeSmeltable(_EX + 00,	GAAS,		0x6F4A57, 0x6F4A57, 0x6F4A57).setAutogen(NUGGET, BILLET).m();
-	public static final NTMMaterial MAT_STAINLESS	= makeSmeltable(_EX + 01,	STAINLESS,	0xD8D8D8, 0x474747, 0x4A4A4A).setAutogen(PLATE, WELDEDPLATE, CASTPLATE).m();
+	public static final NTMMaterial MAT_STAINLESS	= makeSmeltable(_EX + 01,	STAINLESS,	0xD8D8D8, 0x474747, 0x4A4A4A).setAutogen(PLATE, WELDEDPLATE, CASTPLATE, BLOCK, PIPE, SHELL).m();
 	public static final NTMMaterial MAT_RICH_MAGMA	= makeSmeltable(_EX + 02,	RICHMAGMA,	0x7F7F7F, 0x353555, 0xFF6212).n();
 	public static final NTMMaterial MAT_SEMTEX		= makeNonSmeltable(_EX + 03, 		SEMTEX,			0xEDAA28, 0x825D16, 0xF0B090).setAutogen(FRAGMENT).n();
 

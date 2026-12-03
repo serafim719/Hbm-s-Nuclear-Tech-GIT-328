@@ -470,7 +470,7 @@ public class OreDictManager {
 		WC																	.ingot(ingot_tungsten_carbide);
 		AL																	.ingot(ingot_aluminium)												.dust(powder_aluminium)			.plate(plate_aluminium)			.block(block_aluminium)		.ore(new ItemStack(chunk_rich, 1, Mats.MAT_ALUMINIUM.id)) .oreAll(ore_aluminium);
 		STEEL																.ingot(ingot_steel)				.dustSmall(powder_steel_tiny)		.dust(powder_steel)				.plate(plate_steel)				.block(block_steel);
-		STAINLESS															.ingot(ingot_stainless)			 																	.plate(plate_stainless);
+		STAINLESS															.ingot(ingot_stainless)			 																	.plate(plate_stainless)  		.block(block_stainless);
 		TCALLOY																.ingot(ingot_tcalloy)												.dust(powder_tcalloy)											.block(block_tcalloy);
 		CDALLOY																.ingot(ingot_cdalloy)																												.block(block_cdalloy);
 		BBRONZE																.ingot(ingot_bismuth_bronze);
