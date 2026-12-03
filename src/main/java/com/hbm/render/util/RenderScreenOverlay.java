@@ -335,10 +335,10 @@ public class RenderScreenOverlay {
 		int offsetY = 2;
 		int width = 26;
 
-		boolean true528 = GeneralConfig.true528();
-		boolean trueExp = GeneralConfig.trueExp();
-		boolean trueRam = MobConfig.trueRam();
-		boolean true328 = true528 && trueExp && trueRam;
+		boolean true528 = true;
+		boolean trueExp = true;
+		boolean trueRam = true;
+		boolean true328 = true;
 
 		if(true528) { gui.drawTexturedModalRect(offsetX, offsetY, 0, 218, 24, 8); offsetX += width; }
 		if(trueExp) { gui.drawTexturedModalRect(offsetX, offsetY, 0, 226, 24, 8); offsetX += width; }
