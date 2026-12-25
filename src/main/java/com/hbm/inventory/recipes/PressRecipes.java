@@ -136,7 +136,14 @@ public class PressRecipes extends SerializableRecipe {
 			ItemStack tofu = CompatHarvestcraft.stack("silkentofuItem");
 			if(tofu != null) makeRecipe(StampType.FLAT, new OreDictStack("cropSoybean"), tofu);
 		}
+	
+		registerMigratedRecipes1();
 	}
+
+	private void registerMigratedRecipes1() {
+		makeRecipe(StampType.valueOf("CIRCUIT"), Migrate.comp("hbm:item.plate_iron", 1, 0), Migrate.stack("OpenComputers:item", 1, 19));
+	}
+
 
 	public static void makeRecipe(StampType type, AStack in, Item out) {
 		recipes.put(new Pair<AStack, StampType>(in, type),  new ItemStack(out));

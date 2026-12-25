@@ -129,7 +129,40 @@ public class PyroOvenRecipes extends SerializableRecipe {
 		recipes.add(new PyroOvenRecipe(60)
 				.in(new FluidStack(Fluids.TITANIUM_TETRACHLORIDE, 1_000))
 				.out(new FluidStack(Fluids.CHLORINE, 125)).out(new ItemStack(ModItems.ingot_titanium, 5)));
+	
+		registerMigratedRecipes1();
+		registerMigratedRecipes2();
 	}
+
+	private void registerMigratedRecipes1() {
+		removeRecipe(Migrate.comp("hbm:item.bedrock_ore", 1, 3620), null);
+		recipes.add(new PyroOvenRecipe(10).in(Migrate.comp("hbm:item.bedrock_ore", 1, 3620)).out(Migrate.fluid("SAS3", 5)).out(Migrate.stack("hbm:item.bedrock_ore", 1, 3876)));
+		removeRecipe(Migrate.comp("hbm:item.bedrock_ore", 1, 4644), null);
+		recipes.add(new PyroOvenRecipe(10).in(Migrate.comp("hbm:item.bedrock_ore", 1, 4644)).out(Migrate.fluid("SAS3", 5)).out(Migrate.stack("hbm:item.bedrock_ore", 1, 4900)));
+		removeRecipe(Migrate.comp("hbm:item.bedrock_ore", 1, 5668), null);
+		recipes.add(new PyroOvenRecipe(10).in(Migrate.comp("hbm:item.bedrock_ore", 1, 5668)).out(Migrate.fluid("SAS3", 5)).out(Migrate.stack("hbm:item.bedrock_ore", 1, 5924)));
+		removeRecipe(Migrate.comp("hbm:item.bedrock_ore", 1, 53), null);
+		recipes.add(new PyroOvenRecipe(10).in(Migrate.comp("hbm:item.bedrock_ore", 1, 53)).out(Migrate.fluid("POLYTHYLENE", 50)).out(Migrate.stack("hbm:item.bedrock_ore", 1, 309)));
+		removeRecipe(Migrate.comp("hbm:item.bedrock_ore", 1, 821), null);
+		recipes.add(new PyroOvenRecipe(10).in(Migrate.comp("hbm:item.bedrock_ore", 1, 821)).out(Migrate.fluid("POLYTHYLENE", 50)).out(Migrate.stack("hbm:item.bedrock_ore", 1, 1077)));
+		removeRecipe(Migrate.comp("hbm:item.bedrock_ore", 1, 3637), null);
+		recipes.add(new PyroOvenRecipe(10).in(Migrate.comp("hbm:item.bedrock_ore", 1, 3637)).out(Migrate.fluid("POLYTHYLENE", 50)).out(Migrate.stack("hbm:item.bedrock_ore", 1, 3893)));
+		removeRecipe(Migrate.comp("hbm:item.bedrock_ore", 1, 4661), null);
+		recipes.add(new PyroOvenRecipe(10).in(Migrate.comp("hbm:item.bedrock_ore", 1, 4661)).out(Migrate.fluid("POLYTHYLENE", 50)).out(Migrate.stack("hbm:item.bedrock_ore", 1, 4917)));
+		removeRecipe(Migrate.comp("hbm:item.bedrock_ore", 1, 5685), null);
+		recipes.add(new PyroOvenRecipe(10).in(Migrate.comp("hbm:item.bedrock_ore", 1, 5685)).out(Migrate.fluid("POLYTHYLENE", 50)).out(Migrate.stack("hbm:item.bedrock_ore", 1, 5941)));
+		removeRecipe(Migrate.ore("gemCoal", 1), Migrate.fluidType("HYDROGEN"));
+		recipes.add(new PyroOvenRecipe(100).in(Migrate.ore("gemCoal", 1)).in(Migrate.fluid("HYDROGEN_GAS", 500)).out(Migrate.fluid("HEAVYOIL", 1000)));
+		removeRecipe(Migrate.ore("dustCoal", 1), Migrate.fluidType("HYDROGEN"));
+		recipes.add(new PyroOvenRecipe(100).in(Migrate.ore("dustCoal", 1)).in(Migrate.fluid("HYDROGEN_GAS", 500)).out(Migrate.fluid("HEAVYOIL", 1000)));
+	}
+
+
+	private void registerMigratedRecipes2() {
+		removeRecipe(null, Migrate.fluidType("GAS"));
+		recipes.add(new PyroOvenRecipe(60).in(Migrate.fluid("GAS", 12000)).out(Migrate.fluid("HYDROGEN_GAS", 8000)).out(Migrate.stack("hbm:item.ingot_graphite")));
+	}
+
 
 	public static void registerSFAuto(FluidType fluid) {
 		registerSFAuto(fluid, 1_440_000L, ModItems.solid_fuel); //3200 burntime * 1.5 burntime bonus * 300 TU/t
@@ -158,18 +191,18 @@ public class PyroOvenRecipes extends SerializableRecipe {
 		for(PyroOvenRecipe rec : recipes) {
 
 			Object[] in = null;
-			Object[] out = null;
+			List<ItemStack> out = new ArrayList<ItemStack>();
 
 			if(rec.inputFluid != null && rec.inputItem != null) in = new Object[] {ItemFluidIcon.make(rec.inputFluid), rec.inputItem};
 			if(rec.inputFluid != null && rec.inputItem == null) in = new Object[] {ItemFluidIcon.make(rec.inputFluid)};
 			if(rec.inputFluid == null && rec.inputItem != null) in = new Object[] {rec.inputItem};
 
-			if(rec.outputFluid != null && rec.outputItem != null) out = new Object[] {rec.outputItem, ItemFluidIcon.make(rec.outputFluid)};
-			if(rec.outputFluid != null && rec.outputItem == null) out = new Object[] {ItemFluidIcon.make(rec.outputFluid)};
-			if(rec.outputFluid == null && rec.outputItem != null) out = new Object[] {rec.outputItem};
+			if(rec.outputItem != null) out.add(rec.outputItem);
+			if(rec.outputFluid != null) out.add(ItemFluidIcon.make(rec.outputFluid));
+			if(rec.outputFluid2 != null) out.add(ItemFluidIcon.make(rec.outputFluid2));
 			
-			if(in != null && out != null) {
-				map.put(in, out);
+			if(in != null && !out.isEmpty()) {
+				map.put(in, out.toArray(new ItemStack[out.size()]));
 			}
 		}
 		
@@ -191,6 +224,16 @@ public class PyroOvenRecipes extends SerializableRecipe {
 		recipes.clear();
 	}
 
+	/** Removes a recipe by its input item and input fluid type. */
+	public static void removeRecipe(AStack inputItem, FluidType inputFluidType) {
+		for(int i = recipes.size() - 1; i >= 0; i--) {
+			PyroOvenRecipe recipe = recipes.get(i);
+			boolean itemMatches = inputItem == null ? recipe.inputItem == null : inputItem.equals(recipe.inputItem);
+			FluidType recipeFluid = recipe.inputFluid == null ? null : recipe.inputFluid.type;
+			if(itemMatches && recipeFluid == inputFluidType) recipes.remove(i);
+		}
+	}
+
 	@Override
 	public void readRecipe(JsonElement recipe) {
 		JsonObject obj = (JsonObject) recipe;
@@ -199,9 +242,10 @@ public class PyroOvenRecipes extends SerializableRecipe {
 		FluidStack inputFluid = obj.has("inputFluid") ? this.readFluidStack(obj.get("inputFluid").getAsJsonArray()) : null;
 		ItemStack outputItem = obj.has("outputItem") ? this.readItemStack(obj.get("outputItem").getAsJsonArray()) : null;
 		FluidStack outputFluid = obj.has("outputFluid") ? this.readFluidStack(obj.get("outputFluid").getAsJsonArray()) : null;
+		FluidStack outputFluid2 = obj.has("outputFluid2") ? this.readFluidStack(obj.get("outputFluid2").getAsJsonArray()) : null;
 		int duration = obj.get("duration").getAsInt();
 		
-		recipes.add(new PyroOvenRecipe(duration).in(inputFluid).in(inputItem).out(outputFluid).out(outputItem));
+		recipes.add(new PyroOvenRecipe(duration).in(inputFluid).in(inputItem).out(outputFluid).out2(outputFluid2).out(outputItem));
 	}
 
 	@Override
@@ -212,6 +256,7 @@ public class PyroOvenRecipes extends SerializableRecipe {
 		if(rec.inputFluid != null) { writer.name("inputFluid"); this.writeFluidStack(rec.inputFluid, writer); }
 		if(rec.inputItem != null) { writer.name("inputItem"); this.writeAStack(rec.inputItem, writer); }
 		if(rec.outputFluid != null) { writer.name("outputFluid"); this.writeFluidStack(rec.outputFluid, writer); }
+		if(rec.outputFluid2 != null) { writer.name("outputFluid2"); this.writeFluidStack(rec.outputFluid2, writer); }
 		if(rec.outputItem != null) { writer.name("outputItem"); this.writeItemStack(rec.outputItem, writer); }
 		writer.name("duration").value(rec.duration);
 	}
@@ -220,6 +265,7 @@ public class PyroOvenRecipes extends SerializableRecipe {
 		public FluidStack inputFluid;
 		public AStack inputItem;
 		public FluidStack outputFluid;
+		public FluidStack outputFluid2;
 		public ItemStack outputItem;
 		public int duration;
 		
@@ -229,7 +275,16 @@ public class PyroOvenRecipes extends SerializableRecipe {
 
 		public PyroOvenRecipe in(FluidStack stack) { this.inputFluid = stack; return this; }
 		public PyroOvenRecipe in(AStack stack) { this.inputItem = stack; return this; }
-		public PyroOvenRecipe out(FluidStack stack) { this.outputFluid = stack; return this; }
+		/** Assigns the first free fluid output slot. */
+		public PyroOvenRecipe out(FluidStack stack) {
+			if(stack == null) return this;
+			if(this.outputFluid == null) this.outputFluid = stack;
+			else if(this.outputFluid2 == null) this.outputFluid2 = stack;
+			else throw new IllegalStateException("Pyrolysis oven recipes support at most two fluid outputs!");
+			return this;
+		}
+		/** Assigns the second fluid output slot explicitly. */
+		public PyroOvenRecipe out2(FluidStack stack) { this.outputFluid2 = stack; return this; }
 		public PyroOvenRecipe out(ItemStack stack) { this.outputItem = stack; return this; }
 	}
 }

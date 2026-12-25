@@ -1,6 +1,7 @@
 package com.hbm.inventory.recipes;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map.Entry;
 
@@ -36,6 +37,8 @@ import net.minecraft.item.ItemStack;
 public class CombinationRecipes extends SerializableRecipe {
 
 	public static HashMap<Object, Pair<ItemStack, FluidStack>> recipes = new HashMap();
+	/** Secondary fluid output, keyed by the same ingredient key as {@link #recipes}. */
+	public static HashMap<Object, FluidStack> secondaryFluids = new HashMap();
 
 	@Override
 	public void registerDefaults() {
@@ -79,31 +82,60 @@ public class CombinationRecipes extends SerializableRecipe {
 
 		// NTNH Recipes
 		recipes.put(new ComparableStack(Items.coal, 1, 1), new Pair(new ItemStack(Items.coal), new FluidStack(Fluids.GAS_COKER, 25)));
+	
+		registerMigratedRecipes1();
 	}
 
-	public static Pair<ItemStack, FluidStack> getOutput(ItemStack stack) {
+	private void registerMigratedRecipes1() {
+		addRecipe(Migrate.comp("hbm:item.bedrock_ore", 1, 821), Migrate.stack("hbm:item.bedrock_ore", 1, 1077), Migrate.fluid("POLYTHYLENE", 50), null);
+		addRecipe("gemSodalite", Migrate.stack("hbm:item.powder_sodium"), Migrate.fluid("CHLORINE", 50), null);
+		addRecipe("dustMolysite", Migrate.stack("minecraft:iron_ingot"), Migrate.fluid("CHLORINE", 150), null);
+		addRecipe(Migrate.comp("hbm:item.bedrock_ore", 1, 53), Migrate.stack("hbm:item.bedrock_ore", 1, 309), Migrate.fluid("POLYTHYLENE", 50), null);
+		addRecipe(Migrate.comp("hbm:item.bedrock_ore", 1, 3637), Migrate.stack("hbm:item.bedrock_ore", 1, 3893), Migrate.fluid("POLYTHYLENE", 50), null);
+		addRecipe(Migrate.comp("hbm:item.bedrock_ore", 1, 4661), Migrate.stack("hbm:item.bedrock_ore", 1, 4917), Migrate.fluid("POLYTHYLENE", 50), null);
+		addRecipe(Migrate.comp("hbm:item.bedrock_ore", 1, 5685), Migrate.stack("hbm:item.bedrock_ore", 1, 5941), Migrate.fluid("POLYTHYLENE", 50), null);
+		addRecipe(Migrate.comp("hbm:item.bedrock_ore", 1, 3620), Migrate.stack("hbm:item.bedrock_ore", 1, 3876), Migrate.fluid("SAS3", 5), null);
+		addRecipe(Migrate.comp("hbm:item.bedrock_ore", 1, 4644), Migrate.stack("hbm:item.bedrock_ore", 1, 4900), Migrate.fluid("SAS3", 5), null);
+		addRecipe(Migrate.comp("hbm:item.bedrock_ore", 1, 5668), Migrate.stack("hbm:item.bedrock_ore", 1, 5924), Migrate.fluid("SAS3", 5), null);
+		addRecipe(Migrate.comp("minecraft:glowstone_dust", 1, 0), Migrate.stack("hbm:item.sulfur"), Migrate.fluid("CHLORINE", 50), null);
+		addRecipe(Migrate.comp("hbm:item.chunk_ore", 1, 2), Migrate.stack("hbm:item.powder_aluminium"), Migrate.fluid("LYE", 500), null);
+	}
+
+
+	public static void addRecipe(Object key, ItemStack output, FluidStack fluid, FluidStack fluid2) {
+		recipes.put(key, new Pair(output, fluid));
+		if(fluid2 != null) secondaryFluids.put(key, fluid2);
+		else secondaryFluids.remove(key);
+	}
+
+	public static Object getRecipeKey(ItemStack stack) {
 
 		if(stack == null || stack.getItem() == null)
 			return null;
 
 		ComparableStack comp = new ComparableStack(stack.getItem(), 1, stack.getItemDamage());
 
-		if(recipes.containsKey(comp)) {
-			Pair<ItemStack, FluidStack> out = recipes.get(comp);
-			return new Pair(out.getKey() == null ? null : out.getKey().copy(), out.getValue());
-		}
+		if(recipes.containsKey(comp)) return comp;
 
-		String[] dictKeys = comp.getDictKeys();
-
-		for(String key : dictKeys) {
-
-			if(recipes.containsKey(key)) {
-				Pair<ItemStack, FluidStack> out = recipes.get(key);
-				return new Pair(out.getKey() == null ? null : out.getKey().copy(), out.getValue());
-			}
+		for(String key : comp.getDictKeys()) {
+			if(recipes.containsKey(key)) return key;
 		}
 
 		return null;
+	}
+
+	public static Pair<ItemStack, FluidStack> getOutput(ItemStack stack) {
+
+		Object key = getRecipeKey(stack);
+		if(key == null) return null;
+
+		Pair<ItemStack, FluidStack> out = recipes.get(key);
+		return new Pair(out.getKey() == null ? null : out.getKey().copy(), out.getValue());
+	}
+
+	public static FluidStack getOutputFluid2(ItemStack stack) {
+		Object key = getRecipeKey(stack);
+		return key == null ? null : secondaryFluids.get(key);
 	}
 
 	public static HashMap getRecipes() {
@@ -113,14 +145,16 @@ public class CombinationRecipes extends SerializableRecipe {
 		for(Entry<Object, Pair<ItemStack, FluidStack>> entry : CombinationRecipes.recipes.entrySet()) {
 			Object key = entry.getKey();
 			Pair<ItemStack, FluidStack> val = entry.getValue();
+			FluidStack fluid2 = secondaryFluids.get(key);
 			Object o = key instanceof String ? new OreDictStack((String) key) : key;
 
-			if(val.getKey() != null && val.getValue() != null) {
-				recipes.put(o, new ItemStack[] {val.getKey(), ItemFluidIcon.make(val.getValue())});
-			} else if(val.getKey() != null) {
-				recipes.put(o, new ItemStack[] {val.getKey()});
-			} else if(val.getValue() != null) {
-				recipes.put(o, new ItemStack[] {ItemFluidIcon.make(val.getValue())});
+			ArrayList<ItemStack> outs = new ArrayList<ItemStack>();
+			if(val.getKey() != null) outs.add(val.getKey());
+			if(val.getValue() != null) outs.add(ItemFluidIcon.make(val.getValue()));
+			if(fluid2 != null) outs.add(ItemFluidIcon.make(fluid2));
+
+			if(!outs.isEmpty()) {
+				recipes.put(o, outs.toArray(new ItemStack[outs.size()]));
 			}
 		}
 
@@ -142,15 +176,17 @@ public class CombinationRecipes extends SerializableRecipe {
 		JsonObject obj = (JsonObject) recipe;
 		AStack in = this.readAStack(obj.get("input").getAsJsonArray());
 		FluidStack fluid = null;
+		FluidStack fluid2 = null;
 		ItemStack out = null;
 
 		if(obj.has("fluid")) fluid = this.readFluidStack(obj.get("fluid").getAsJsonArray());
+		if(obj.has("fluid2")) fluid2 = this.readFluidStack(obj.get("fluid2").getAsJsonArray());
 		if(obj.has("output")) out = this.readItemStack(obj.get("output").getAsJsonArray());
 
 		if(in instanceof ComparableStack) {
-			recipes.put(((ComparableStack) in).makeSingular(), new Pair(out, fluid));
+			addRecipe(((ComparableStack) in).makeSingular(), out, fluid, fluid2);
 		} else if(in instanceof OreDictStack) {
-			recipes.put(((OreDictStack) in).name, new Pair(out, fluid));
+			addRecipe(((OreDictStack) in).name, out, fluid, fluid2);
 		}
 	}
 
@@ -161,6 +197,7 @@ public class CombinationRecipes extends SerializableRecipe {
 		Pair<ItemStack, FluidStack> Pair = rec.getValue();
 		ItemStack output = Pair.key;
 		FluidStack fluid = Pair.value;
+		FluidStack fluid2 = secondaryFluids.get(in);
 
 		writer.name("input");
 		if(in instanceof String) {
@@ -176,10 +213,15 @@ public class CombinationRecipes extends SerializableRecipe {
 			writer.name("fluid");
 			this.writeFluidStack(fluid, writer);
 		}
+		if(fluid2 != null) {
+			writer.name("fluid2");
+			this.writeFluidStack(fluid2, writer);
+		}
 	}
 
 	@Override
 	public void deleteRecipes() {
 		recipes.clear();
+		secondaryFluids.clear();
 	}
 }

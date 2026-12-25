@@ -29,7 +29,8 @@ public class GUIPyroOven extends GuiInfoContainer {
 		super.drawScreen(x, y, interp);
 
 		pyro.tanks[0].renderTankInfo(this, x, y, guiLeft + 8, guiTop + 18, 16, 52);
-		pyro.tanks[1].renderTankInfo(this, x, y, guiLeft + 116, guiTop + 18, 16, 52);
+		pyro.tanks[1].renderTankInfo(this, x, y, guiLeft + 116, guiTop + 18, 8, 52);
+		pyro.tanks[2].renderTankInfo(this, x, y, guiLeft + 124, guiTop + 18, 8, 52);
 		this.drawElectricityInfo(this, x, y, guiLeft + 152, guiTop + 18, 16, 52, pyro.getPower(), pyro.getMaxPower());
 		
 		this.drawCustomInfoStat(x, y, guiLeft + 108, guiTop + 76, 8, 8, guiLeft + 108, guiTop + 76, this.getUpgradeInfo(pyro));
@@ -55,7 +56,9 @@ public class GUIPyroOven extends GuiInfoContainer {
 		drawTexturedModalRect(guiLeft + 57, guiTop + 47, 176, 0, p, 12);
 
 		pyro.tanks[0].renderTank(guiLeft + 8, guiTop + 70, this.zLevel, 16, 52);
-		pyro.tanks[1].renderTank(guiLeft + 116, guiTop + 70, this.zLevel, 16, 52);
+		pyro.tanks[1].renderTank(guiLeft + 116, guiTop + 70, this.zLevel, 8, 52);
+		pyro.tanks[2].renderTank(guiLeft + 124, guiTop + 70, this.zLevel, 8, 52);
+		drawRect(guiLeft + 123, guiTop + 18, guiLeft + 124, guiTop + 70, 0xFF404040);
 		
 		this.drawInfoPanel(guiLeft + 108, guiTop + 76, 8, 8, 8);
 	}

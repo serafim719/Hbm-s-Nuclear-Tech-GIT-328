@@ -102,6 +102,25 @@ public abstract class GenericRecipes<T extends GenericRecipe> extends Serializab
 		nameToRecipeGlobal.put(recipe.name, recipe);
 	}
 
+	/** Removes an existing recipe with the same ID, if present, and registers the supplied one. */
+	public void replace(T recipe) {
+		T old = this.recipeNameMap.remove(recipe.name);
+		if(old != null) {
+			this.recipeOrderedList.remove(old);
+			if(old.autoSwitchGroup != null) {
+				List<GenericRecipe> group = this.autoSwitchGroups.get(old.autoSwitchGroup);
+				if(group != null) group.remove(old);
+			}
+			if(old.blueprintPools != null) {
+				for(String pool : old.blueprintPools) {
+					List<String> names = blueprintPools.get(pool);
+					if(names != null) names.remove(recipe.name);
+				}
+			}
+		}
+		this.register(recipe);
+	}
+
 	@Override
 	public void readRecipe(JsonElement element) {
 		JsonObject obj = (JsonObject) element;

@@ -30,7 +30,8 @@ public class GUIFurnaceCombo extends GuiInfoContainer {
 	public void drawScreen(int x, int y, float interp) {
 		super.drawScreen(x, y, interp);
 		
-		furnace.tank.renderTankInfo(this, x, y, guiLeft + 118, guiTop + 18, 16, 52);
+		furnace.tank.renderTankInfo(this, x, y, guiLeft + 118, guiTop + 18, 8, 52);
+		furnace.tank2.renderTankInfo(this, x, y, guiLeft + 126, guiTop + 18, 8, 52);
 		
 		this.drawCustomInfoStat(x, y, guiLeft + 44, guiTop + 36, 39, 7, x, y, new String[] { String.format(Locale.US, "%,d", furnace.progress) + " / " + String.format(Locale.US, "%,d", furnace.processTime) + "TU" });
 		this.drawCustomInfoStat(x, y, guiLeft + 44, guiTop + 45, 39, 7, x, y, new String[] { String.format(Locale.US, "%,d", furnace.heat) + " / " + String.format(Locale.US, "%,d", furnace.maxHeat) + "TU" });
@@ -56,6 +57,8 @@ public class GUIFurnaceCombo extends GuiInfoContainer {
 		int h = furnace.heat * 37 / furnace.maxHeat;
 		drawTexturedModalRect(guiLeft + 45, guiTop + 46, 176, 5, h, 5);
 		
-		furnace.tank.renderTank(guiLeft + 118, guiTop + 70, this.zLevel, 16, 52);
+		furnace.tank.renderTank(guiLeft + 118, guiTop + 70, this.zLevel, 8, 52);
+		furnace.tank2.renderTank(guiLeft + 126, guiTop + 70, this.zLevel, 8, 52);
+		drawRect(guiLeft + 125, guiTop + 18, guiLeft + 126, guiTop + 70, 0xFF404040);
 	}
 }

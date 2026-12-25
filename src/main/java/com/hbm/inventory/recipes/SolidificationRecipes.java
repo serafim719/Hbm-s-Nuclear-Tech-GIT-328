@@ -119,7 +119,16 @@ public class SolidificationRecipes extends SerializableRecipe {
 		registerSFAuto(XYLENE);
 		registerSFAuto(BALEFIRE, 24_000_000L, ModItems.solid_fuel_bf); //holy shit this is energy dense*/
 
+	
+		registerMigratedRecipes1();
 	}
+
+	private void registerMigratedRecipes1() {
+		recipes.put(Migrate.fluidType("POLYTHYLENE"), new Pair<Integer, ItemStack>(25, Migrate.stack("hbm:item.ingot_polymer")));
+		recipes.put(Migrate.fluidType("REDMUD"), new Pair<Integer, ItemStack>(1000, Migrate.stack("hbm:item.chunk_ore", 1, 5)));
+		recipes.put(Migrate.fluidType("AQUEOUS_NICKEL"), new Pair<Integer, ItemStack>(250, Migrate.stack("hbm:item.nickel_salts")));
+	}
+
 
 	private static void registerSFAuto(FluidType fluid) {
 		registerSFAuto(fluid, 1_440_000L, ModItems.solid_fuel); //3200 burntime * 1.5 burntime bonus * 300 TU/t

@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map.Entry;
 
@@ -113,7 +114,43 @@ public class ArcFurnaceRecipes extends SerializableRecipe {
 
 		// Autogen for furnace recipes
 		registerFurnaceSmeltables();
+	
+		registerMigratedRecipes1();
 	}
+
+	private void registerMigratedRecipes1() {
+		replace(Migrate.comp("hbm:item.bedrock_ore", 1, 6414), Migrate.arc(null, Migrate.material("NickelPure", 72)), Migrate.arc(null));
+		replace(Migrate.comp("hbm:item.bedrock_ore", 1, 3354), Migrate.arc(null, Migrate.material("NickelPure", 144)));
+		replace(Migrate.comp("ProjRed|Core:projectred.core.part", 1, 40), Migrate.arc(Migrate.stack("ProjRed|Core:projectred.core.part", 1, 10)));
+		replace(Migrate.comp("ProjRed|Core:projectred.core.part", 1, 57), Migrate.arc(Migrate.stack("ProjRed|Core:projectred.core.part", 1, 55)));
+		replace(Migrate.comp("exnihilo:gold_sand", 1, 32767), Migrate.arc(Migrate.stack("minecraft:gold_ingot")));
+		replace(Migrate.comp("exnihilo:nether_copper_gravel", 1, 32767), Migrate.arc(Migrate.stack("exnihilo:exnihilo.copper_ingot")));
+		replace(Migrate.comp("exnihilo:iron_gravel", 1, 32767), Migrate.arc(Migrate.stack("minecraft:iron_ingot")));
+		replace(Migrate.comp("exnihilo:copper_sand", 1, 32767), Migrate.arc(Migrate.stack("exnihilo:exnihilo.copper_ingot")));
+		replace(Migrate.comp("exnihilo:nickel_sand", 1, 32767), Migrate.arc(Migrate.stack("exnihilo:exnihilo.nickel_ingot")));
+		replace(Migrate.comp("exnihilo:aluminum_dust", 1, 32767), Migrate.arc(Migrate.stack("exnihilo:exnihilo.aluminum_ingot")));
+		replace(Migrate.comp("exnihilo:iron_dust", 1, 32767), Migrate.arc(Migrate.stack("minecraft:iron_ingot")));
+		replace(Migrate.comp("exnihilo:copper_gravel", 1, 32767), Migrate.arc(Migrate.stack("exnihilo:exnihilo.copper_ingot")));
+		replace(Migrate.comp("exnihilo:nickel_gravel", 1, 32767), Migrate.arc(Migrate.stack("exnihilo:exnihilo.nickel_ingot")));
+		replace(Migrate.comp("exnihilo:nether_gold_gravel", 1, 32767), Migrate.arc(Migrate.stack("minecraft:gold_ingot")));
+		replace(Migrate.comp("exnihilo:gold_gravel", 1, 32767), Migrate.arc(Migrate.stack("minecraft:gold_ingot")));
+		replace(Migrate.comp("exnihilo:ender_lead_gravel", 1, 32767), Migrate.arc(Migrate.stack("exnihilo:exnihilo.lead_ingot")));
+		replace(Migrate.comp("exnihilo:gold_dust", 1, 32767), Migrate.arc(Migrate.stack("minecraft:gold_ingot")));
+		replace(Migrate.comp("exnihilo:aluminum_sand", 1, 32767), Migrate.arc(Migrate.stack("exnihilo:exnihilo.aluminum_ingot")));
+		replace(Migrate.comp("exnihilo:lead_gravel", 1, 32767), Migrate.arc(Migrate.stack("exnihilo:exnihilo.lead_ingot")));
+		replace(Migrate.comp("exnihilo:nether_nickel_gravel", 1, 32767), Migrate.arc(Migrate.stack("exnihilo:exnihilo.nickel_ingot")));
+		replace(Migrate.comp("exnihilo:aluminum_gravel", 1, 32767), Migrate.arc(Migrate.stack("exnihilo:exnihilo.aluminum_ingot")));
+		replace(Migrate.comp("exnihilo:copper_dust", 1, 32767), Migrate.arc(Migrate.stack("exnihilo:exnihilo.copper_ingot")));
+		replace(Migrate.comp("exnihilo:nether_iron_gravel", 1, 32767), Migrate.arc(Migrate.stack("minecraft:iron_ingot")));
+		replace(Migrate.comp("exnihilo:iron_sand", 1, 32767), Migrate.arc(Migrate.stack("minecraft:iron_ingot")));
+		replace(Migrate.comp("exnihilo:lead_sand", 1, 32767), Migrate.arc(Migrate.stack("exnihilo:exnihilo.lead_ingot")));
+		replace(Migrate.comp("exnihilo:lead_dust", 1, 32767), Migrate.arc(Migrate.stack("exnihilo:exnihilo.lead_ingot")));
+		replace(Migrate.comp("etfuturum:nether_gold_ore", 1, 0), Migrate.arc(Migrate.stack("minecraft:gold_ingot")));
+		replace(Migrate.comp("minecraft:chainmail_boots", 1, 0), Migrate.arc(Migrate.stack("minecraft:iron_ingot")));
+		replace(Migrate.comp("etfuturum:copper_ore", 1, 0), Migrate.arc(Migrate.stack("etfuturum:copper_ingot")));
+		replace(Migrate.comp("exnihilo:nickel_dust", 1, 32767), Migrate.arc(Migrate.stack("exnihilo:exnihilo.nickel_ingot")));
+	}
+
 	
 	public static void registerFurnaceSmeltables() {
 		for(Object o : FurnaceRecipes.smelting().getSmeltingList().entrySet()) {
@@ -146,6 +183,29 @@ public class ArcFurnaceRecipes extends SerializableRecipe {
 			if(compStack.meta == OreDictionary.WILDCARD_VALUE) compStack.meta = 0;
 			if(output.solidOutput != null) occupiedSolid.add(compStack);
 			if(output.fluidOutput != null) occupiedLiquid.add(compStack);
+		}
+	}
+
+	/** Removes recipes for the given input and registers the supplied replacements. */
+	public static void replace(AStack input, ArcFurnaceRecipe... outputs) {
+		for(Iterator<Pair<AStack, ArcFurnaceRecipe>> iterator = recipeList.iterator(); iterator.hasNext();) {
+			Pair<AStack, ArcFurnaceRecipe> entry = iterator.next();
+			if(entry.getKey().equals(input)) iterator.remove();
+		}
+		rebuildOccupied();
+		for(ArcFurnaceRecipe output : outputs) register(input, output);
+	}
+
+	private static void rebuildOccupied() {
+		occupiedSolid.clear();
+		occupiedLiquid.clear();
+		for(Pair<AStack, ArcFurnaceRecipe> entry : recipeList) {
+			for(ItemStack stack : entry.getKey().extractForNEI()) {
+				ComparableStack compStack = new ComparableStack(stack);
+				if(compStack.meta == OreDictionary.WILDCARD_VALUE) compStack.meta = 0;
+				if(entry.getValue().solidOutput != null) occupiedSolid.add(compStack);
+				if(entry.getValue().fluidOutput != null) occupiedLiquid.add(compStack);
+			}
 		}
 	}
 

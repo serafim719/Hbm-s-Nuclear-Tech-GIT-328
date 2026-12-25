@@ -137,7 +137,52 @@ public class MixerRecipes extends SerializableRecipe {
 		register(Fluids.LITHYDRO, new MixerRecipe(1000, 100).setStack1(new FluidStack(Fluids.BRINE, 125)).setSolid(new ComparableStack(ModItems.powder_lithium, 3)));
 
 		register(Fluids.BITUMEN, new MixerRecipe(50, 20).setSolid(new OreDictStack(ANY_TAR.any())));
+	
+		registerMigratedRecipes1();
 	}
+
+	private void registerMigratedRecipes1() {
+		recipes.put(Migrate.fluidType("SMILK"), new MixerRecipe[] {
+						new MixerRecipe(500, 50).setStack1(Migrate.fluid("MILK", 500)).setSolid(Migrate.comp("harvestcraft:strawberryItem", 4, 0))
+				});
+		recipes.put(Migrate.fluidType("VINYL"), new MixerRecipe[] {
+						new MixerRecipe(500, 20).setStack1(Migrate.fluid("RADIOSOLVENT", 500)).setSolid(Migrate.comp("hbm:tile.pvc_log", 1, 0)),
+						new MixerRecipe(250, 20).setStack1(Migrate.fluid("RADIOSOLVENT", 250)).setSolid(Migrate.comp("hbm:item.powder_pvc", 1, 0)),
+						new MixerRecipe(500, 20).setStack1(Migrate.fluid("HGAS", 500)).setStack2(Migrate.fluid("UNSATURATEDS", 250)).setSolid(Migrate.comp("hbm:item.powder_cadmium", 1, 0))
+				});
+		recipes.put(Migrate.fluidType("AQUEOUS_NICKEL"), new MixerRecipe[] {
+						new MixerRecipe(1000, 80).setStack1(Migrate.fluid("BRINE", 250)).setSolid(Migrate.ore("dustNickel", 1)),
+						new MixerRecipe(1000, 80).setStack1(Migrate.fluid("CONGLOMERA", 500)).setSolid(Migrate.ore("dustNickel", 1))
+				});
+		recipes.put(Migrate.fluidType("HEMATITE_SOLUTION"), new MixerRecipe[] {
+						new MixerRecipe(1000, 80).setStack1(Migrate.fluid("CONGLOMERA", 500)).setSolid(Migrate.comp("hbm:tile.stone_resource", 1, 2)),
+						new MixerRecipe(1000, 80).setStack1(Migrate.fluid("BRINE", 250)).setSolid(Migrate.comp("hbm:tile.stone_resource", 1, 2))
+				});
+		recipes.put(Migrate.fluidType("BROMINE_SOLUTION"), new MixerRecipe[] {
+						new MixerRecipe(1000, 10).setStack1(Migrate.fluid("WATER", 1000)).setSolid(Migrate.ore("dustBromine", 1))
+				});
+		recipes.put(Migrate.fluidType("ALUMINA"), new MixerRecipe[] {
+						new MixerRecipe(1000, 40).setStack1(Migrate.fluid("SODIUM_ALUMINATE", 1200)).setSolid(Migrate.ore("dustFluorite", 1)),
+						new MixerRecipe(1700, 40).setStack1(Migrate.fluid("SODIUM_ALUMINATE", 1000)).setSolid(Migrate.comp("hbm:item.chunk_ore", 1, 2))
+				});
+		recipes.put(Migrate.fluidType("MINSOL"), new MixerRecipe[] {
+						new MixerRecipe(1000, 50).setStack1(Migrate.fluid("SOLVENT", 2000)).setSolid(Migrate.comp("hbm:tile.ore_mineral", 1, 32767))
+				});
+		recipes.put(Migrate.fluidType("BAUXITE_SOLUTION"), new MixerRecipe[] {
+						new MixerRecipe(1000, 80).setStack1(Migrate.fluid("LYE", 500)).setStack2(Migrate.fluid("WATER", 1000)).setSolid(Migrate.comp("hbm:tile.stone_resource", 1, 5))
+				});
+		recipes.put(Migrate.fluidType("CONGLOMERA"), new MixerRecipe[] {
+						new MixerRecipe(1000, 70).setStack1(Migrate.fluid("BRINE", 250)).setSolid(Migrate.comp("hbm:tile.stone_resource", 1, 6))
+				});
+		recipes.put(Migrate.fluidType("LYE"), new MixerRecipe[] {
+						new MixerRecipe(100, 100).setStack1(Migrate.fluid("WATER", 500)).setSolid(Migrate.comp("hbm:item.powder_ash", 1, 0))
+				});
+		recipes.put(Migrate.fluidType("AQUEOUS_COPPER"), new MixerRecipe[] {
+						new MixerRecipe(1000, 80).setStack1(Migrate.fluid("BRINE", 250)).setSolid(Migrate.comp("hbm:item.chunk_ore", 1, 1)),
+						new MixerRecipe(1000, 80).setStack1(Migrate.fluid("CONGLOMERA", 500)).setSolid(Migrate.comp("hbm:item.chunk_ore", 1, 1))
+				});
+	}
+
 
 	@Override
 	public void registerPost() {

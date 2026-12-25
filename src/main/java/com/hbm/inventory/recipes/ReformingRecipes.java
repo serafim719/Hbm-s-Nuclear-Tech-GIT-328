@@ -81,7 +81,23 @@ public class ReformingRecipes extends SerializableRecipe {
 				new FluidStack(Fluids.HCL, 10)
 				));
 
+	
+		registerMigratedRecipes1();
 	}
+
+	private void registerMigratedRecipes1() {
+		recipes.put(Migrate.fluidType("LIGHTOIL_CRACK"), new Triplet(Migrate.fluid("AROMATICS", 50), Migrate.fluid("REFORMGAS", 5), Migrate.fluid("HYDROGEN_GAS", 20)));
+		recipes.put(Migrate.fluidType("PETROLEUM"), new Triplet(Migrate.fluid("UNSATURATEDS", 85), Migrate.fluid("REFORMGAS", 10), Migrate.fluid("HYDROGEN_GAS", 5)));
+		recipes.put(Migrate.fluidType("HEATINGOIL"), new Triplet(Migrate.fluid("NAPHTHA", 50), Migrate.fluid("PETROLEUM", 15), Migrate.fluid("HYDROGEN_GAS", 10)));
+		recipes.put(Migrate.fluidType("NAPHTHA"), new Triplet(Migrate.fluid("REFORMATE", 50), Migrate.fluid("PETROLEUM", 15), Migrate.fluid("HYDROGEN_GAS", 10)));
+		recipes.put(Migrate.fluidType("SOURGAS"), new Triplet(Migrate.fluid("SULFURIC_ACID", 75), Migrate.fluid("PETROLEUM", 10), Migrate.fluid("HYDROGEN_GAS", 15)));
+		recipes.put(Migrate.fluidType("CHOLESTEROL"), new Triplet(Migrate.fluid("ESTRADIOL", 50), Migrate.fluid("REFORMGAS", 35), Migrate.fluid("HYDROGEN_GAS", 15)));
+		recipes.put(Migrate.fluidType("NAPHTHA_COKER"), new Triplet(Migrate.fluid("REFORMATE", 50), Migrate.fluid("REFORMGAS", 10), Migrate.fluid("HYDROGEN_GAS", 5)));
+		recipes.put(Migrate.fluidType("HGAS"), new Triplet(Migrate.fluid("AROMATICS", 60), Migrate.fluid("CHLOROETHANE", 25), Migrate.fluid("HCL", 10)));
+		recipes.put(Migrate.fluidType("NAPHTHA_CRACK"), new Triplet(Migrate.fluid("REFORMATE", 50), Migrate.fluid("AROMATICS", 10), Migrate.fluid("HYDROGEN_GAS", 5)));
+		recipes.put(Migrate.fluidType("LIGHTOIL"), new Triplet(Migrate.fluid("AROMATICS", 50), Migrate.fluid("REFORMGAS", 10), Migrate.fluid("HYDROGEN_GAS", 15)));
+	}
+
 	
 	public static Triplet<FluidStack, FluidStack, FluidStack> getOutput(FluidType type) {
 		return recipes.get(type);

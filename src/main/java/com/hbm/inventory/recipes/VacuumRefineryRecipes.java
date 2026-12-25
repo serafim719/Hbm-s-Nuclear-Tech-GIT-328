@@ -46,7 +46,14 @@ public class VacuumRefineryRecipes extends SerializableRecipe {
 				new FluidStack(Fluids.HCL,				vac_frac_light),
 				new FluidStack(Fluids.HGAS,				vac_frac_sour)
 				));
+	
+		registerMigratedRecipes1();
 	}
+
+	private void registerMigratedRecipes1() {
+		recipes.put(Migrate.fluidType("OIL"), new VacuumRefineryRecipe(Migrate.fluid("HEAVYOIL_VACUUM", 40), Migrate.fluid("REFORMATE", 25), Migrate.fluid("LIGHTOIL_VACUUM", 20), Migrate.fluid("PETROLEUM", 15)));
+	}
+
 
 	public static VacuumRefineryRecipe getVacuum(FluidType oil) {
 		return recipes.get(oil);

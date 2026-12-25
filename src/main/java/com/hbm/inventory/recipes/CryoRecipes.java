@@ -79,7 +79,21 @@ public class CryoRecipes extends SerializableRecipe {
 			new FluidStack(Fluids.OXYGEN, 5)
 		));
 
-	} // this is such a sexy machine might use your code for atmospheric distillator
+	
+		registerMigratedRecipes1();
+	}
+
+	private void registerMigratedRecipes1() {
+		recipes.put(Migrate.fluidType("SARNUSGAS"), new Quartet<>(Migrate.fluid("HYDROGEN", 25), Migrate.fluid("XENON", 25), Migrate.fluid("GAS", 15), Migrate.fluid("HELIUM3", 35)));
+		recipes.put(Migrate.fluidType("JOOLGAS"), new Quartet<>(Migrate.fluid("HELIUM3", 40), Migrate.fluid("NEON", 10), Migrate.fluid("CHLORINE", 20), Migrate.fluid("HYDROGEN", 30)));
+		recipes.put(Migrate.fluidType("NGAS"), new Quartet<>(Migrate.fluid("GAS", 45), Migrate.fluid("XENON", 15), Migrate.fluid("UNSATURATEDS", 15), Migrate.fluid("AMMONIA", 25)));
+		recipes.put(Migrate.fluidType("EVEAIR"), new Quartet<>(Migrate.fluid("KMnO4", 40), Migrate.fluid("AMMONIA", 10), Migrate.fluid("ARGON", 15), Migrate.fluid("MERCURY", 35)));
+		recipes.put(Migrate.fluidType("UGAS"), new Quartet<>(Migrate.fluid("OXYGEN", 45), Migrate.fluid("AROMATICS", 15), Migrate.fluid("METHANOL", 15), Migrate.fluid("NITROGEN", 25)));
+		recipes.put(Migrate.fluidType("DUNAAIR"), new Quartet<>(Migrate.fluid("CARBONDIOXIDE", 70), Migrate.fluid("OXYGEN", 5), Migrate.fluid("ARGON", 10), Migrate.fluid("NITROGEN", 15)));
+		recipes.put(Migrate.fluidType("TEKTOAIR"), new Quartet<>(Migrate.fluid("CHLOROMETHANE", 55), Migrate.fluid("HCL", 5), Migrate.fluid("GAS", 15), Migrate.fluid("CHLORINE", 25)));
+		recipes.put(Migrate.fluidType("EARTHAIR"), new Quartet<>(Migrate.fluid("NITROGEN", 60), Migrate.fluid("CARBONDIOXIDE", 5), Migrate.fluid("KRYPTON", 10), Migrate.fluid("OXYGEN", 25)));
+	}
+ // this is such a sexy machine might use your code for atmospheric distillator
 
 	public static Quartet<FluidStack, FluidStack, FluidStack, FluidStack> getOutput(FluidType type) {
 		return recipes.get(type);

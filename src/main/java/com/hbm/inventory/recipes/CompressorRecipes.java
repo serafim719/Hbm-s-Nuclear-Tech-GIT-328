@@ -29,7 +29,15 @@ public class CompressorRecipes extends SerializableRecipe {
 
 		recipes.put(new Pair(Fluids.PERFLUOROMETHYL, 0), new CompressorRecipe(1_000, new FluidStack(Fluids.PERFLUOROMETHYL, 1_000, 1), 50));
 		recipes.put(new Pair(Fluids.PERFLUOROMETHYL, 1), new CompressorRecipe(1_000, new FluidStack(Fluids.PERFLUOROMETHYL_COLD, 1_000, 0), 50));
+	
+		registerMigratedRecipes1();
 	}
+
+	private void registerMigratedRecipes1() {
+		recipes.put(new Pair(Migrate.fluidType("HYDROGEN_GAS"), 2), new CompressorRecipe(1000, Migrate.fluid("HYDROGEN", 250)));
+		recipes.put(new Pair(Migrate.fluidType("OXYGEN_GAS"), 2), new CompressorRecipe(1000, Migrate.fluid("OXYGEN", 250)));
+	}
+
 
 	public static HashMap getRecipes() {
 		

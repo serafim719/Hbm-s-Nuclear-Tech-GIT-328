@@ -86,7 +86,38 @@ public class AnnihilatorRecipes extends SerializableRecipe {
 			recipes.put(STAINLESS.ingot(),				new AnnihilatorRecipe(new Pair(new BigInteger("1024"), ItemBlueprints.make(GenericRecipes.POOL_PREFIX_528 + "stainless"))));
 			recipes.put(new ComparableStack(ModItems.circuit, 1, EnumCircuitType.GASCHIP),	new AnnihilatorRecipe(new Pair(new BigInteger("512"), ItemBlueprints.make(GenericRecipes.POOL_PREFIX_528 + "gaschip"))));
 		}
+	
+		registerMigratedRecipes1();
 	}
+
+	private void registerMigratedRecipes1() {
+		recipes.put("billetSilicon", new AnnihilatorRecipe(new Pair(new BigInteger("512"), Migrate.stack("hbm:item.blueprints", 1, 0, "{pool:\"528.chip\"}"))));
+		recipes.put(Migrate.item("hbm:item.pellet_charged"), new AnnihilatorRecipe(new Pair(new BigInteger("4096"), Migrate.stack("hbm:item.blueprints", 1, 0, "{pool:\"528.chip_quantum\"}"))));
+		recipes.put(Migrate.comp("hbm:item.circuit", 1, 16), new AnnihilatorRecipe(new Pair(new BigInteger("128"), Migrate.stack("hbm:item.blueprints", 1, 0, "{pool:\"528.controller\"}"))));
+		recipes.put(Migrate.comp("hbm:item.circuit", 1, 12), new AnnihilatorRecipe(new Pair(new BigInteger("128"), Migrate.stack("hbm:item.blueprints", 1, 0, "{pool:\"528.SEX\"}"))));
+		recipes.put(Migrate.comp("hbm:item.circuit", 1, 27), new AnnihilatorRecipe(new Pair(new BigInteger("512"), Migrate.stack("hbm:item.blueprints", 1, 0, "{pool:\"528.Cutting-edge microchip\"}"))));
+		recipes.put(Migrate.comp("hbm:item.circuit", 1, 5), new AnnihilatorRecipe(new Pair(new BigInteger("512"), Migrate.stack("hbm:item.blueprints", 1, 0, "{pool:\"528.gasar\"}"))));
+		recipes.put(Migrate.comp("hbm:item.circuit", 1, 19), new AnnihilatorRecipe(new Pair(new BigInteger("256"), Migrate.stack("hbm:item.blueprints", 1, 0, "{pool:\"528.NEE\"}"))));
+		recipes.put("nuggetHafnium", new AnnihilatorRecipe(new Pair(new BigInteger("1024"), Migrate.stack("hbm:item.blueprints", 1, 0, "{pool:\"528.gf\"}"))));
+		recipes.put("dustStrontium", new AnnihilatorRecipe(new Pair(new BigInteger("512"), Migrate.stack("hbm:item.blueprints", 1, 0, "{pool:\"528.strontium\"}"))));
+		recipes.put("billetUranium", new AnnihilatorRecipe(new Pair(new BigInteger("1024"), Migrate.stack("hbm:item.blueprints", 1, 0, "{pool:\"528.gascent\"}"))));
+		recipes.put("CMBSteel", new AnnihilatorRecipe(new Pair(new BigInteger("10240"), Migrate.stack("hbm:item.blueprints", 1, 0, "{pool:\"528.cmb\"}"))));
+		recipes.put("ingotSteel", new AnnihilatorRecipe(new Pair(new BigInteger("256"), Migrate.stack("hbm:item.blueprints", 1, 0, "{pool:\"528.steel\"}"))));
+		recipes.put("ingotAnyPlastic", new AnnihilatorRecipe(new Pair(new BigInteger("512"), Migrate.stack("hbm:item.blueprints", 1, 0, "{pool:\"528.plastic\"}"))));
+		recipes.put("ingotAnyResistantAlloy", new AnnihilatorRecipe(new Pair(new BigInteger("256"), Migrate.stack("hbm:item.blueprints", 1, 0, "{pool:\"528.tcalloy\"}"))));
+		recipes.put(Migrate.comp("hbm:item.ammo_standard", 1, 34), new AnnihilatorRecipe(new Pair(new BigInteger("256"), Migrate.stack("hbm:item.blueprints", 1, 0, "{pool:\"528.bmg\"}"))));
+		recipes.put("ingotRubber", new AnnihilatorRecipe(new Pair(new BigInteger("512"), Migrate.stack("hbm:item.blueprints", 1, 0, "{pool:\"528.rubber\"}"))));
+		recipes.put("ingotAluminum", new AnnihilatorRecipe(new Pair(new BigInteger("512"), Migrate.stack("hbm:item.blueprints", 1, 0, "{pool:\"528.aluminium\"}"))));
+		recipes.put(Migrate.comp("hbm:item.drive", 1, 4), new AnnihilatorRecipe(new Pair(new BigInteger("64"), Migrate.stack("hbm:item.blueprints", 1, 0, "{pool:\"528.soyuz\"}"))));
+		recipes.put(Migrate.item("hbm:item.powder_chlorophyte"), new AnnihilatorRecipe(new Pair(new BigInteger("1024"), Migrate.stack("hbm:item.blueprints", 1, 0, "{pool:\"528.chlorophyte\"}"))));
+		recipes.put("nuggetBismuth", new AnnihilatorRecipe(new Pair(new BigInteger("256"), Migrate.stack("hbm:item.blueprints", 1, 0, "{pool:\"528.chip_bismoid\"}"))));
+		recipes.put("ingotAnyHardPlastic", new AnnihilatorRecipe(new Pair(new BigInteger("1024"), Migrate.stack("hbm:item.blueprints", 1, 0, "{pool:\"528.hardplastic\"}"))));
+		recipes.put("ingotFerrouranium", new AnnihilatorRecipe(new Pair(new BigInteger("1024"), Migrate.stack("hbm:item.blueprints", 1, 0, "{pool:\"528.ferrouranium\"}"))));
+		recipes.put("ingotStainlessSteel", new AnnihilatorRecipe(new Pair(new BigInteger("1024"), Migrate.stack("hbm:item.blueprints", 1, 0, "{pool:\"528.stainless\"}"))));
+		recipes.put(Migrate.comp("hbm:item.ammo_arty", 1, 0), new AnnihilatorRecipe(new Pair(new BigInteger("128"), Migrate.stack("hbm:item.blueprints", 1, 0, "{pool:\"528.arty\"}"))));
+		recipes.put(Migrate.comp("hbm:item.circuit", 1, 26), new AnnihilatorRecipe(new Pair(new BigInteger("512"), Migrate.stack("hbm:item.blueprints", 1, 0, "{pool:\"528.gaschip\"}"))));
+	}
+
 
 	@Override public String getFileName() { return "hbmAnnihilator.json"; }
 	@Override public Object getRecipeObject() { return recipes; }

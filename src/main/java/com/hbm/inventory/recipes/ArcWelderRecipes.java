@@ -196,7 +196,21 @@ public class ArcWelderRecipes extends SerializableRecipe {
 		recipes.add(new ArcWelderRecipe(new ItemStack(GameRegistry.findItem("matter-manipulator", "metaitem"), 1, 6), 200, 250L, new ComparableStack(GameRegistry.findItem("matter-manipulator", "metaitem"), 1, 1), new OreDictStack(W.wireFine(), 8), new ComparableStack(ModItems.battery_sc, 1)));
 		recipes.add(new ArcWelderRecipe(new ItemStack(GameRegistry.findItem("matter-manipulator", "metaitem"), 1, 9), 200, 250L, new ComparableStack(GameRegistry.findItem("matter-manipulator", "metaitem"), 1, 4), new OreDictStack(NB.wireDense(), 1)));
 		}
+	
+		registerMigratedRecipes1();
 	}
+
+	private void registerMigratedRecipes1() {
+		replaceByOutput(Migrate.stack("hbm:item.part_generic", 1, 3), new ArcWelderRecipe(Migrate.stack("hbm:item.part_generic", 1, 3), 200, 5000, Migrate.fluid("ELBOWGREASE", 1000), Migrate.astacks(Migrate.ore("plateAluminum", 4), Migrate.ore("ingotFiberglass", 4), Migrate.ore("ingotAnyHardPlastic", 1))), new ArcWelderRecipe(Migrate.stack("hbm:item.part_generic", 1, 3), 200, 10000, Migrate.fluid("ELBOWGREASE", 1000), Migrate.astacks(Migrate.ore("plateTitanium", 2), Migrate.ore("ingotFiberglass", 4), Migrate.ore("ingotAnyHardPlastic", 1))));
+		replaceByOutput(Migrate.stack("hbm:item.rp_f_20_3"), new ArcWelderRecipe(Migrate.stack("hbm:item.rp_f_20_3"), 150, 30000, null, Migrate.astacks(Migrate.ore("plateSextupleStainlessSteel", 1), Migrate.comp("hbm:item.rp_f_20_1", 1, 0), Migrate.ore("shellTitanium", 1))));
+		replaceByOutput(Migrate.stack("hbm:item.rp_f_20_6"), new ArcWelderRecipe(Migrate.stack("hbm:item.rp_f_20_6"), 200, 50000, null, Migrate.astacks(Migrate.ore("plateSextupleStainlessSteel", 1), Migrate.comp("hbm:item.rp_f_20_3", 1, 0), Migrate.ore("shellTitanium", 2))));
+		replaceByOutput(Migrate.stack("hbm:item.rp_f_20_12"), new ArcWelderRecipe(Migrate.stack("hbm:item.rp_f_20_12"), 250, 60000, Migrate.fluid("OXYGEN", 500), Migrate.astacks(Migrate.ore("plateSextupleStainlessSteel", 2), Migrate.comp("hbm:item.rp_f_20_6", 1, 0), Migrate.ore("shellTitanium", 3))));
+		replaceByOutput(Migrate.stack("matter-manipulator:metaitem", 1, 8), new ArcWelderRecipe(Migrate.stack("matter-manipulator:metaitem", 1, 8), 200, 250, null, Migrate.astacks(Migrate.comp("matter-manipulator:metaitem", 1, 3), Migrate.ore("billetCobalt", 3), Migrate.ore("nuggetCobalt", 5))));
+		replaceByOutput(Migrate.stack("matter-manipulator:metaitem", 1, 7), new ArcWelderRecipe(Migrate.stack("matter-manipulator:metaitem", 1, 7), 200, 250, null, Migrate.astacks(Migrate.comp("matter-manipulator:metaitem", 1, 2), Migrate.ore("billetCobalt", 2), Migrate.comp("hbm:item.circuit", 1, 13))));
+		replaceByOutput(Migrate.stack("matter-manipulator:metaitem", 1, 6), new ArcWelderRecipe(Migrate.stack("matter-manipulator:metaitem", 1, 6), 200, 250, null, Migrate.astacks(Migrate.comp("matter-manipulator:metaitem", 1, 1), Migrate.ore("wireFineTungsten", 8), Migrate.comp("hbm:item.battery_sc", 1, 0))));
+		replaceByOutput(Migrate.stack("matter-manipulator:metaitem", 1, 9), new ArcWelderRecipe(Migrate.stack("matter-manipulator:metaitem", 1, 9), 200, 250, null, Migrate.astacks(Migrate.comp("matter-manipulator:metaitem", 1, 4), Migrate.ore("wireDenseNiobium", 1))));
+	}
+
 
 
 	public static HashMap getRecipes() {
@@ -272,6 +286,14 @@ public class ArcWelderRecipes extends SerializableRecipe {
 	@Override
 	public void deleteRecipes() {
 		recipes.clear();
+	}
+
+	/** Removes all recipes producing the given output and registers the supplied replacements. */
+	public static void replaceByOutput(ItemStack output, ArcWelderRecipe... replacements) {
+		for(int i = recipes.size() - 1; i >= 0; i--) {
+			if(ItemStack.areItemStacksEqual(recipes.get(i).output, output)) recipes.remove(i);
+		}
+		for(ArcWelderRecipe recipe : replacements) recipes.add(recipe);
 	}
 
 	@Override

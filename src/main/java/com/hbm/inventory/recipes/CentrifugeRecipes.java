@@ -424,7 +424,18 @@ public class CentrifugeRecipes extends SerializableRecipe {
 			addPamRecipe(CompatHarvestcraft.item("silkentofuItem"), CompatHarvestcraft.stack("firmtofuItem"), CompatHarvestcraft.stack("soymilkItem"));
 		}
 
+	
+		registerMigratedRecipes1();
 	}
+
+	private void registerMigratedRecipes1() {
+		recipes.put(Migrate.comp("hbm:item.crystal_nickel", 1, 0), Migrate.stacks(Migrate.stack("hbm:item.powder_nickel", 2), Migrate.stack("hbm:item.powder_nickel"), Migrate.stack("hbm:item.powder_iron", 2), Migrate.stack("hbm:item.powder_sodium", 2)));
+		recipes.put(Migrate.comp("hbm:item.mineral_fragment", 1, 4), Migrate.stacks(Migrate.stack("hbm:item.powder_zirconium", 4), Migrate.stack("hbm:item.powder_neodymium", 2), Migrate.stack("hbm:item.powder_niobium"), Migrate.stack("hbm:item.ingot_arsenic")));
+		recipes.put(Migrate.comp("hbm:item.ingot_magma", 1, 0), Migrate.stacks(Migrate.stack("hbm:item.bedrock_ore_fragment", 2, 3100), Migrate.stack("hbm:item.bedrock_ore_fragment", 2, 3300), Migrate.stack("hbm:item.powder_meteorite_tiny", 2), Migrate.stack("hbm:item.dust_tiny", 3)));
+		recipes.put(Migrate.comp("hbm:item.nickel_salts", 1, 0), Migrate.stacks(Migrate.stack("hbm:item.powder_nickel"), Migrate.stack("hbm:item.powder_iron"), Migrate.stack("hbm:item.powder_sodium"), Migrate.stack("hbm:item.sulfur")));
+		recipes.put(Migrate.comp("hbm:item.crystal_rare", 1, 0), Migrate.stacks(Migrate.stack("hbm:item.chunk_ore", 2), Migrate.stack("hbm:item.chunk_ore", 2), Migrate.stack("hbm:item.nugget_zirconium", 2), Migrate.stack("hbm:item.nugget_zirconium", 2)));
+	}
+
 
 	private static void addPamRecipe(Item in, ItemStack... out) {
 		if(in == null) return;

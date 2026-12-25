@@ -87,7 +87,14 @@ public class BlastFurnaceRecipesNT extends GenericRecipes<GenericRecipeNoPower> 
 				.inputItems(new OreDictStack(STEEL.ingot()), new OreDictStack(NI.ingot()))
 				.outputItems(new ItemStack(ModItems.ingot_stainless, 2)));
 
+	
+		registerMigratedRecipes1();
 	}
+
+	private void registerMigratedRecipes1() {
+		this.replace((GenericRecipeNoPower) new GenericRecipeNoPower("blast.stainless").setup(400, 0).inputItems(Migrate.ore("ingotSteel", 3), Migrate.ore("ingotNickelPure", 1)).outputItems(Migrate.chance(Migrate.stack("hbm:item.ingot_stainless", 3)), Migrate.chance(Migrate.stack("hbm:item.ingot_raw", 1, 41))));
+	}
+
 
 	@Override
 	public String getFileName() {

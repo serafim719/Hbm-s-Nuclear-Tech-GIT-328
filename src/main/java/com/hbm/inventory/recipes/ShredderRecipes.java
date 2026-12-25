@@ -441,7 +441,35 @@ public class ShredderRecipes extends SerializableRecipe {
 		if(arMoonTurf != null && arMoonTurf != Blocks.air) ShredderRecipes.setRecipe(arMoonTurf, new ItemStack(ModBlocks.moon_turf)); //i assume it's moon turf
 		Block arMoonTurfDark = Compat.tryLoadBlock(Compat.MOD_AR, "turfDark");
 		if(arMoonTurfDark != null && arMoonTurfDark != Blocks.air) ShredderRecipes.setRecipe(arMoonTurfDark, new ItemStack(ModBlocks.moon_turf)); //probably moon dirt? would have helped if i had ever played AR for more than 5 seconds
+	
+		registerMigratedRecipes1();
 	}
+
+	private void registerMigratedRecipes1() {
+		shredderRecipes.put(new ComparableStack(Migrate.stack("harvestthenether:netherPlanks")).makeSingular(), Migrate.stack("hbm:item.powder_sawdust"));
+		shredderRecipes.put(new ComparableStack(Migrate.stack("hbm:tile.stone_resource", 1, 3)).makeSingular(), Migrate.stack("hbm:item.chunk_ore", 4, 1));
+		shredderRecipes.put(new ComparableStack(Migrate.stack("etfuturum:sapling", 1, 1)).makeSingular(), Migrate.stack("minecraft:stick"));
+		shredderRecipes.put(new ComparableStack(Migrate.stack("etfuturum:bark")).makeSingular(), Migrate.stack("hbm:item.powder_sawdust", 4));
+		shredderRecipes.put(new ComparableStack(Migrate.stack("etfuturum:bark", 1, 1)).makeSingular(), Migrate.stack("hbm:item.powder_sawdust", 4));
+		shredderRecipes.put(new ComparableStack(Migrate.stack("etfuturum:bark2", 1, 1)).makeSingular(), Migrate.stack("hbm:item.powder_sawdust", 4));
+		shredderRecipes.put(new ComparableStack(Migrate.stack("etfuturum:bark", 1, 2)).makeSingular(), Migrate.stack("hbm:item.powder_sawdust", 4));
+		shredderRecipes.put(new ComparableStack(Migrate.stack("etfuturum:bark2")).makeSingular(), Migrate.stack("hbm:item.powder_sawdust", 4));
+		shredderRecipes.put(new ComparableStack(Migrate.stack("etfuturum:bark", 1, 3)).makeSingular(), Migrate.stack("hbm:item.powder_sawdust", 4));
+		shredderRecipes.put(new ComparableStack(Migrate.stack("etfuturum:cherry_log", 1, 2)).makeSingular(), Migrate.stack("hbm:item.powder_sawdust", 4));
+		shredderRecipes.put(new ComparableStack(Migrate.stack("etfuturum:bark2", 1, 3)).makeSingular(), Migrate.stack("hbm:item.powder_sawdust", 4));
+		shredderRecipes.put(new ComparableStack(Migrate.stack("etfuturum:bark2", 1, 2)).makeSingular(), Migrate.stack("hbm:item.powder_sawdust", 4));
+		shredderRecipes.put(new ComparableStack(Migrate.stack("etfuturum:cherry_log")).makeSingular(), Migrate.stack("hbm:item.powder_sawdust", 4));
+		shredderRecipes.put(new ComparableStack(Migrate.stack("etfuturum:blackstone")).makeSingular(), Migrate.stack("minecraft:gravel"));
+		shredderRecipes.put(new ComparableStack(Migrate.stack("etfuturum:basalt")).makeSingular(), Migrate.stack("minecraft:gravel"));
+		shredderRecipes.put(new ComparableStack(Migrate.stack("etfuturum:wood_planks", 1, 3)).makeSingular(), Migrate.stack("hbm:item.powder_sawdust"));
+		shredderRecipes.put(new ComparableStack(Migrate.stack("etfuturum:wood_planks", 1, 4)).makeSingular(), Migrate.stack("hbm:item.powder_sawdust"));
+		shredderRecipes.put(new ComparableStack(Migrate.stack("harvestcraft:pamPaperbark")).makeSingular(), Migrate.stack("hbm:item.powder_sawdust", 4));
+		shredderRecipes.put(new ComparableStack(Migrate.stack("harvestcraft:pamCinnamon")).makeSingular(), Migrate.stack("hbm:item.powder_sawdust", 4));
+		shredderRecipes.put(new ComparableStack(Migrate.stack("harvestthenether:netherSapling")).makeSingular(), Migrate.stack("minecraft:stick"));
+		shredderRecipes.put(new ComparableStack(Migrate.stack("hbm:item.crystal_rare")).makeSingular(), Migrate.stack("hbm:item.powder_desh_mix", 3));
+		shredderRecipes.put(new ComparableStack(Migrate.stack("harvestcraft:pamMaple")).makeSingular(), Migrate.stack("hbm:item.powder_sawdust", 4));
+	}
+
 
 	/**
 	 * Returns scrap when no dust is found, for quickly adding recipes

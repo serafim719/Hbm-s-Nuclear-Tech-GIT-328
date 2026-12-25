@@ -19,6 +19,7 @@ import com.hbm.inventory.fluid.Fluids;
 import com.hbm.inventory.material.MaterialShapes;
 import com.hbm.inventory.material.Mats;
 import com.hbm.inventory.material.NTMMaterial;
+import com.hbm.inventory.recipes.Migrate;
 import com.hbm.inventory.recipes.loader.SerializableRecipe;
 import com.hbm.items.ItemEnums.EnumChunkType;
 import com.hbm.items.ItemEnums.EnumCokeType;
@@ -49,6 +50,25 @@ public class AnvilRecipes extends SerializableRecipe {
 	@Override public Object getRecipeObject() { return constructionRecipes; }
 	@Override public void deleteRecipes() { constructionRecipes.clear(); }
 	@Override public void registerDefaults() { registerConstruction(); }
+
+	/** Replaces any existing construction recipe with the same output list. */
+	public static void replaceRecipe(AnvilConstructionRecipe recipe) {
+		for(int i = constructionRecipes.size() - 1; i >= 0; i--) {
+			if(sameOutputs(constructionRecipes.get(i).output, recipe.output)) constructionRecipes.remove(i);
+		}
+		constructionRecipes.add(recipe);
+	}
+
+	private static boolean sameOutputs(List<AnvilOutput> a, List<AnvilOutput> b) {
+		if(a.size() != b.size()) return false;
+		for(int i = 0; i < a.size(); i++) {
+			AnvilOutput left = a.get(i);
+			AnvilOutput right = b.get(i);
+			if(left.chance != right.chance) return false;
+			if(!ItemStack.areItemStacksEqual(left.stack, right.stack)) return false;
+		}
+		return true;
+	}
 
 	/*
 	 *      //////  //      //  //  //////  //  //  //  //    //  //////
@@ -176,7 +196,51 @@ public class AnvilRecipes extends SerializableRecipe {
 		registerConstructionSirens();
 		registerConstructionUpgrades();
 		registerConstructionRecycling();
+	
+		registerMigratedRecipes1();
+		registerMigratedRecipes2();
 	}
+
+	private static void registerMigratedRecipes1() {
+		replaceRecipe(new AnvilConstructionRecipe(Migrate.astacks(Migrate.comp("minecraft:stonebrick", 64, 0), Migrate.comp("hbm:item.ingot_firebrick", 64, 0), Migrate.ore("blockIron", 8), Migrate.ore("blockCopper", 8)), Migrate.pairs(Migrate.pair(Migrate.stack("hbm:tile.machine_annihilator"), 1.0F))).setTierRange(2, -1).setOverlay(OverlayType.CONSTRUCTION));
+		replaceRecipe(new AnvilConstructionRecipe(Migrate.astacks(Migrate.comp("minecraft:stonebrick", 64, 0), Migrate.comp("hbm:item.ingot_firebrick", 32, 0), Migrate.ore("plateTitanium", 16), Migrate.ore("plateCopper", 12), Migrate.comp("hbm:item.plate_aluminium", 8, 0)), Migrate.pairs(Migrate.pair(Migrate.stack("hbm:tile.machine_blast_furnace"), 1.0F))).setTierRange(1, -1).setOverlay(OverlayType.CONSTRUCTION));
+		replaceRecipe(new AnvilConstructionRecipe(Migrate.astacks(Migrate.ore("stone", 64), Migrate.ore("plateSteel", 12), Migrate.comp("hbm:item.motor", 8, 0), Migrate.ore("ntmpipeSteel", 3)), Migrate.pairs(Migrate.pair(Migrate.stack("hbm:tile.machine_rockmill"), 1.0F))).setTierRange(2, -1).setOverlay(OverlayType.CONSTRUCTION));
+		replaceRecipe(new AnvilConstructionRecipe(Migrate.astacks(Migrate.comp("hbm:item.wire_fine", 64, 7400), Migrate.ore("plateTripleSteel", 12), Migrate.ore("plateCopper", 8), Migrate.comp("hbm:item.motor", 4, 0), Migrate.comp("hbm:item.circuit", 4, 8)), Migrate.pairs(Migrate.pair(Migrate.stack("hbm:tile.machine_assembly_machine"), 1.0F))).setTierRange(2, -1).setOverlay(OverlayType.CONSTRUCTION));
+		replaceRecipe(new AnvilConstructionRecipe(Migrate.astacks(Migrate.ore("cobblestone", 8), Migrate.ore("plankWood", 16), Migrate.ore("plateCopper", 8), Migrate.ore("ntmpipeLead", 2)), Migrate.pairs(Migrate.pair(Migrate.stack("hbm:tile.pump_steam"), 1.0F))).setTierRange(1, -1).setOverlay(OverlayType.CONSTRUCTION));
+		replaceRecipe(new AnvilConstructionRecipe(Migrate.astacks(Migrate.comp("minecraft:stonebrick", 16, 0), Migrate.ore("plateTripleSteel", 8), Migrate.ore("ntmpipeLead", 6), Migrate.comp("hbm:item.motor", 4, 0), Migrate.comp("hbm:item.circuit", 4, 0)), Migrate.pairs(Migrate.pair(Migrate.stack("hbm:tile.pump_electric"), 1.0F))).setTierRange(2, -1).setOverlay(OverlayType.CONSTRUCTION));
+		replaceRecipe(new AnvilConstructionRecipe(Migrate.astacks(Migrate.comp("hbm:item.ingot_firebrick", 32, 0), Migrate.ore("plateSteel", 8), Migrate.ore("ingotCopper", 12)), Migrate.pairs(Migrate.pair(Migrate.stack("hbm:tile.heater_oven"), 1.0F))).setTierRange(2, -1).setOverlay(OverlayType.CONSTRUCTION));
+		replaceRecipe(new AnvilConstructionRecipe(Migrate.astacks(Migrate.ore("stone", 16), Migrate.ore("dustTungsten", 6), Migrate.comp("hbm:tile.steel_grate", 4, 0), Migrate.ore("ingotIron", 4)), Migrate.pairs(Migrate.pair(Migrate.stack("hbm:tile.machine_ashpit"), 1.0F))).setTierRange(2, -1).setOverlay(OverlayType.CONSTRUCTION));
+		replaceRecipe(new AnvilConstructionRecipe(Migrate.astacks(Migrate.comp("hbm:item.tank_steel", 4, 0), Migrate.comp("hbm:item.item_expensive", 3, 0), Migrate.ore("plateTripleCopper", 4)), Migrate.pairs(Migrate.pair(Migrate.stack("hbm:tile.heater_oilburner"), 1.0F))).setTierRange(2, -1).setOverlay(OverlayType.CONSTRUCTION));
+		replaceRecipe(new AnvilConstructionRecipe(Migrate.astacks(Migrate.ore("ingotAnyPlastic", 32), Migrate.ore("plateTripleCopper", 8), Migrate.ore("plateSteel", 8), Migrate.comp("hbm:item.coil_tungsten", 32, 0), Migrate.comp("hbm:item.circuit", 4, 9)), Migrate.pairs(Migrate.pair(Migrate.stack("hbm:tile.heater_electric"), 1.0F))).setTierRange(3, -1).setOverlay(OverlayType.CONSTRUCTION));
+		replaceRecipe(new AnvilConstructionRecipe(Migrate.astacks(Migrate.comp("hbm:item.item_expensive", 4, 0), Migrate.ore("plateTripleCopper", 4), Migrate.ore("ntmpipeStainlessSteel", 4)), Migrate.pairs(Migrate.pair(Migrate.stack("hbm:tile.heater_heatex"), 1.0F))).setTierRange(3, -1).setOverlay(OverlayType.CONSTRUCTION));
+		replaceRecipe(new AnvilConstructionRecipe(Migrate.astacks(Migrate.comp("hbm:tile.reinforced_sand", 48, 0), Migrate.comp("hbm:item.ingot_firebrick", 64, 0), Migrate.ore("plateTripleCopper", 4), Migrate.ore("ingotSteel", 24)), Migrate.pairs(Migrate.pair(Migrate.stack("hbm:tile.furnace_combination"), 1.0F))).setTierRange(2, -1).setOverlay(OverlayType.CONSTRUCTION));
+		replaceRecipe(new AnvilConstructionRecipe(Migrate.astacks(Migrate.comp("minecraft:stonebrick", 64, 0), Migrate.comp("hbm:item.ingot_firebrick", 124, 0), Migrate.ore("ntmpipeDuraSteel", 6), Migrate.ore("plateCopper", 24)), Migrate.pairs(Migrate.pair(Migrate.stack("hbm:tile.machine_rotary_furnace"), 1.0F))).setTierRange(2, -1).setOverlay(OverlayType.CONSTRUCTION));
+		replaceRecipe(new AnvilConstructionRecipe(Migrate.astacks(Migrate.comp("hbm:tile.reinforced_stone", 16, 0), Migrate.ore("plateSteel", 12), Migrate.ore("shellSteel", 4), Migrate.comp("hbm:item.coil_copper", 4, 0), Migrate.comp("hbm:item.gear_large", 2, 0)), Migrate.pairs(Migrate.pair(Migrate.stack("hbm:tile.machine_steam_engine"), 1.0F))).setTierRange(2, -1).setOverlay(OverlayType.CONSTRUCTION));
+		replaceRecipe(new AnvilConstructionRecipe(Migrate.astacks(Migrate.ore("plankWood", 64), Migrate.ore("plateSteel", 18), Migrate.ore("plateCopper", 12), Migrate.ore("plateIron", 8), Migrate.comp("hbm:item.sawblade", 1, 0)), Migrate.pairs(Migrate.pair(Migrate.stack("hbm:tile.machine_sawmill"), 1.0F))).setTierRange(2, -1).setOverlay(OverlayType.CONSTRUCTION));
+		replaceRecipe(new AnvilConstructionRecipe(Migrate.astacks(Migrate.comp("hbm:item.ingot_firebrick", 64, 0), Migrate.ore("ingotCopper", 24), Migrate.ore("plateSteel", 24)), Migrate.pairs(Migrate.pair(Migrate.stack("hbm:tile.machine_crucible"), 1.0F))).setTierRange(2, -1).setOverlay(OverlayType.CONSTRUCTION));
+		replaceRecipe(new AnvilConstructionRecipe(Migrate.astacks(Migrate.ore("plateSteel", 8), Migrate.ore("plateCopper", 24), Migrate.comp("hbm:item.plate_polymer", 32, 0)), Migrate.pairs(Migrate.pair(Migrate.stack("hbm:tile.machine_boiler"), 1.0F))).setTierRange(2, -1).setOverlay(OverlayType.CONSTRUCTION));
+		replaceRecipe(new AnvilConstructionRecipe(Migrate.astacks(Migrate.ore("plateTripleSteel", 6), Migrate.comp("hbm:item.coil_copper", 4, 0), Migrate.ore("boltTungsten", 32), Migrate.comp("hbm:item.plate_aluminium", 4, 0), Migrate.comp("hbm:item.circuit", 2, 0), Migrate.comp("hbm:item.circuit", 1, 8)), Migrate.pairs(Migrate.pair(Migrate.stack("hbm:tile.machine_soldering_station"), 1.0F))).setTierRange(2, -1).setOverlay(OverlayType.CONSTRUCTION));
+		replaceRecipe(new AnvilConstructionRecipe(Migrate.astacks(Migrate.comp("hbm:item.item_expensive", 2, 0), Migrate.ore("ingotTungsten", 12), Migrate.comp("hbm:tile.machine_transformer", 2, 0), Migrate.comp("hbm:item.arc_electrode", 2, 0)), Migrate.pairs(Migrate.pair(Migrate.stack("hbm:tile.machine_arc_welder"), 1.0F))).setTierRange(2, -1).setOverlay(OverlayType.CONSTRUCTION));
+		replaceRecipe(new AnvilConstructionRecipe(Migrate.astacks(Migrate.comp("hbm:item.item_expensive", 2, 0), Migrate.ore("plateTripleCopper", 4), Migrate.comp("hbm:item.plate_polymer", 24, 0), Migrate.ore("ingotAnyPlastic", 8)), Migrate.pairs(Migrate.pair(Migrate.stack("hbm:tile.machine_industrial_boiler"), 1.0F))).setTierRange(2, -1).setOverlay(OverlayType.CONSTRUCTION));
+	}
+
+
+	private static void registerMigratedRecipes2() {
+		replaceRecipe(new AnvilConstructionRecipe(Migrate.astacks(Migrate.ore("plateSteel", 12), Migrate.ore("ingotIron", 12), Migrate.ore("ingotCopper", 4), Migrate.comp("hbm:item.circuit", 2, 0)), Migrate.pairs(Migrate.pair(Migrate.stack("hbm:tile.machine_thresher"), 1.0F))).setTierRange(2, -1).setOverlay(OverlayType.CONSTRUCTION));
+		replaceRecipe(new AnvilConstructionRecipe(Migrate.astacks(Migrate.comp("hbm:tile.brick_concrete", 64, 0), Migrate.comp("minecraft:iron_bars", 128, 0), Migrate.comp("hbm:tile.machine_condenser", 8, 0)), Migrate.pairs(Migrate.pair(Migrate.stack("hbm:tile.machine_tower_small"), 1.0F))).setTierRange(3, -1).setOverlay(OverlayType.CONSTRUCTION));
+		replaceRecipe(new AnvilConstructionRecipe(Migrate.astacks(Migrate.comp("hbm:tile.concrete_smooth", 128, 0), Migrate.comp("hbm:tile.steel_scaffold", 64, 0), Migrate.comp("hbm:tile.machine_condenser", 48, 0), Migrate.ore("ntmpipeStainlessSteel", 12)), Migrate.pairs(Migrate.pair(Migrate.stack("hbm:tile.machine_tower_large"), 1.0F))).setTierRange(4, -1).setOverlay(OverlayType.CONSTRUCTION));
+		replaceRecipe(new AnvilConstructionRecipe(Migrate.astacks(Migrate.comp("hbm:item.deuterium_filter", 2, 0), Migrate.ore("shellSteel", 5), Migrate.ore("ntmpipeSteel", 12), Migrate.comp("hbm:item.item_expensive", 1, 10), Migrate.comp("hbm:tile.steel_scaffold", 16, 0), Migrate.ore("container1000sourgas", 8)), Migrate.pairs(Migrate.pair(Migrate.stack("hbm:tile.machine_deuterium_tower"), 1.0F))).setTierRange(4, -1).setOverlay(OverlayType.CONSTRUCTION));
+		replaceRecipe(new AnvilConstructionRecipe(Migrate.astacks(Migrate.ore("shellStainlessSteel", 8), Migrate.comp("hbm:tile.concrete_smooth", 32, 0), Migrate.comp("hbm:tile.heater_heatex", 1, 0)), Migrate.pairs(Migrate.pair(Migrate.stack("hbm:tile.machine_atmo_tower"), 1.0F))).setTierRange(2, -1).setOverlay(OverlayType.CONSTRUCTION));
+		replaceRecipe(new AnvilConstructionRecipe(Migrate.astacks(Migrate.comp("hbm:item.item_expensive", 4, 0), Migrate.ore("ntmpipeStainlessSteel", 4), Migrate.comp("hbm:item.shell", 4, 1300), Migrate.comp("hbm:tile.concrete_smooth", 32, 0), Migrate.comp("hbm:item.turbine_titanium", 3, 0)), Migrate.pairs(Migrate.pair(Migrate.stack("hbm:tile.machine_atmo_vent"), 1.0F))).setTierRange(2, -1).setOverlay(OverlayType.CONSTRUCTION));
+		replaceRecipe(new AnvilConstructionRecipe(Migrate.astacks(Migrate.comp("hbm:tile.machine_solar", 1, 0)), Migrate.pairs(Migrate.pair(Migrate.stack("hbm:item.plate_stainless", 4), 1.0F), Migrate.pair(Migrate.stack("hbm:item.photo_panel", 3), 1.0F), Migrate.pair(Migrate.stack("hbm:item.photo_panel"), 0.5F), Migrate.pair(Migrate.stack("hbm:item.ingot_polymer", 2), 1.0F))).setTierRange(2, -1).setOverlay(OverlayType.CONSTRUCTION));
+		replaceRecipe(new AnvilConstructionRecipe(Migrate.astacks(Migrate.comp("hbm:tile.machine_large_turbine", 1, 0)), Migrate.pairs(Migrate.pair(Migrate.stack("hbm:item.item_expensive", 2, 1), 1.0F), Migrate.pair(Migrate.stack("hbm:item.item_expensive", 1, 1), 0.5F), Migrate.pair(Migrate.stack("hbm:item.turbine_titanium", 3), 1.0F), Migrate.pair(Migrate.stack("hbm:item.wire_dense", 12, 7900), 1.0F), Migrate.pair(Migrate.stack("hbm:item.pipe", 12, 33), 1.0F), Migrate.pair(Migrate.stack("hbm:item.item_expensive", 1, 2), 1.0F), Migrate.pair(Migrate.stack("hbm:item.item_expensive", 1, 2), 0.1F))).setTierRange(1, -1).setOverlay(OverlayType.CONSTRUCTION));
+		replaceRecipe(new AnvilConstructionRecipe(Migrate.astacks(Migrate.ore("anyConcrete", 8), Migrate.comp("hbm:tile.steel_scaffold", 32, 0), Migrate.comp("hbm:item.plate_polymer", 16, 0), Migrate.comp("hbm:item.coil_copper", 4, 0)), Migrate.pairs(Migrate.pair(Migrate.stack("hbm:tile.red_pylon_large"), 1.0F))).setTierRange(2, -1).setOverlay(OverlayType.CONSTRUCTION));
+		replaceRecipe(new AnvilConstructionRecipe(Migrate.astacks(Migrate.ore("anyConcrete", 16), Migrate.ore("ingotSteel", 8), Migrate.comp("hbm:item.plate_polymer", 24, 0), Migrate.comp("hbm:item.coil_copper", 8, 0)), Migrate.pairs(Migrate.pair(Migrate.stack("hbm:tile.substation", 2), 1.0F))).setTierRange(2, -1).setOverlay(OverlayType.CONSTRUCTION));
+		replaceRecipe(new AnvilConstructionRecipe(Migrate.astacks(Migrate.comp("hbm:item.ingot_meteorite_forged", 64, 0), Migrate.comp("hbm:item.billet_yharonite", 64, 0), Migrate.comp("hbm:item.ingot_chainsteel", 1, 0), Migrate.comp("hbm:item.item_secret", 1, 0), Migrate.comp("hbm:tile.ancient_scrap", 1, 0), Migrate.comp("hbm:item.item_secret", 1, 2), Migrate.comp("hbm:item.parts_legendary", 1, 1)), Migrate.pairs(Migrate.pair(Migrate.stack("hbm:item.plate_armor_fau"), 1.0F))).setTierRange(6, -1).setOverlay(OverlayType.CONSTRUCTION));
+		replaceRecipe(new AnvilConstructionRecipe(Migrate.astacks(Migrate.comp("hbm:item.plate_dineutronium", 1, 0), Migrate.comp("hbm:item.particle_sparkticle", 1, 0), Migrate.comp("hbm:item.plate_armor_fau", 1, 0)), Migrate.pairs(Migrate.pair(Migrate.stack("hbm:item.plate_armor_dnt"), 1.0F))).setTierRange(7, -1).setOverlay(OverlayType.CONSTRUCTION));
+		replaceRecipe(new AnvilConstructionRecipe(Migrate.astacks(Migrate.comp("hbm:tile.heater_oven", 1, 0)), Migrate.pairs(Migrate.pair(Migrate.stack("hbm:item.ingot_firebrick", 8), 1.0F), Migrate.pair(Migrate.stack("hbm:item.ingot_copper", 4), 1.0F))).setTierRange(2, -1).setOverlay(OverlayType.RECYCLING));
+	}
+
 
 	public static void registerConstructionRecipes() {
 

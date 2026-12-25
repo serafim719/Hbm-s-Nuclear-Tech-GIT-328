@@ -137,7 +137,15 @@ public class CrucibleRecipes extends GenericRecipes<CrucibleRecipe> {
 				.outputs(new MaterialStack(Mats.MAT_STAINLESS, n * 2)));
 
 		registerMoldsForNEI();
+	
+		registerMigratedRecipes1();
 	}
+
+	private void registerMigratedRecipes1() {
+		this.replace(new CrucibleRecipe("crucible.malachite").setup(6, Migrate.stack("hbm:tile.stone_resource", 1, 3)).inputs(Migrate.material("Malachite", 288), Migrate.material("Flux", 72)).outputs(Migrate.material("Copper", 72), Migrate.material("Slag", 72)));
+		this.replace(new CrucibleRecipe("crucible.stainless").setup(2, Migrate.stack("hbm:item.ingot_stainless")).inputs(Migrate.material("Steel", 16), Migrate.material("NickelPure", 8), Migrate.material("Flux", 8)).outputs(Migrate.material("StainlessSteel", 16), Migrate.material("Slag", 16)));
+	}
+
 
 	@Override
 	public String getFileName() {

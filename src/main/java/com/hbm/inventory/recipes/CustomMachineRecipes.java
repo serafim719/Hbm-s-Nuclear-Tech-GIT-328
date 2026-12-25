@@ -46,7 +46,28 @@ public class CustomMachineRecipes extends SerializableRecipe {
 			recipe.heat = 0;
 			add(recipe);
 		}});
+	
+		registerMigratedRecipes1();
 	}
+
+	private void registerMigratedRecipes1() {
+		List<CustomMachineRecipe> portalMakerRecipes = new ArrayList<CustomMachineRecipe>();
+		CustomMachineRecipe portalMakerRecipe = new CustomMachineRecipe();
+		portalMakerRecipe.inputFluids = Migrate.fluids(Migrate.fluid("STELLAR_FLUX", 2000));
+		portalMakerRecipe.inputItems = Migrate.astacks(Migrate.comp("hbm:item.shimmer_sledge", 1, 0));
+		portalMakerRecipe.outputFluids = Migrate.fluids();
+		portalMakerRecipe.outputItems = Migrate.pairs(Migrate.pair(Migrate.stack("minecraft:end_portal"), 1.0F));
+		portalMakerRecipe.duration = 600;
+		portalMakerRecipe.consumptionPerTick = 1000;
+		portalMakerRecipe.pollutionType = "SOOT";
+		portalMakerRecipe.pollutionAmount = 0.05F;
+		portalMakerRecipe.radiationAmount = 0.01F;
+		portalMakerRecipe.flux = 0;
+		portalMakerRecipe.heat = 0;
+		portalMakerRecipes.add(portalMakerRecipe);
+		recipes.put("portalMaker", portalMakerRecipes);
+	}
+
 
 	@Override
 	public String getFileName() {

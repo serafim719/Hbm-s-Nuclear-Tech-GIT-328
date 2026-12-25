@@ -147,7 +147,17 @@ public class ElectrolyserMetalRecipes extends SerializableRecipe {
 
 			recipes.put(new ComparableStack(ItemBedrockOreNew.make(BedrockOreGrade.CRUMBS, type)), makeBedrockOreProduct(productsC));
 		}
+	
+		registerMigratedRecipes1();
 	}
+
+	private void registerMigratedRecipes1() {
+		recipes.put(Migrate.comp("hbm:item.crystal_copper", 1, 0), new ElectrolysisMetalRecipe(Migrate.material("Copper", 432), Migrate.material("Lead", 32), 600, Migrate.stacks(Migrate.stack("hbm:item.powder_lithium_tiny", 3), Migrate.stack("hbm:item.nugget_arsenic"))));
+		recipes.put(Migrate.comp("hbm:item.crystal_rare", 1, 0), new ElectrolysisMetalRecipe(Migrate.material("Zirconium", 48), Migrate.material("Boron", 48), 600, Migrate.stacks(Migrate.stack("hbm:item.chunk_ore", 5))));
+		recipes.put(Migrate.comp("hbm:item.crystal_gold", 1, 0), new ElectrolysisMetalRecipe(Migrate.material("Gold", 432), Migrate.material("Lead", 144), 600, Migrate.stacks(Migrate.stack("hbm:item.powder_lithium_tiny", 3), Migrate.stack("hbm:item.nugget_arsenic", 2))));
+		recipes.put(Migrate.comp("hbm:item.crystal_lead", 1, 0), new ElectrolysisMetalRecipe(Migrate.material("Lead", 432), Migrate.material("Gold", 144), 600, Migrate.stacks(Migrate.stack("hbm:item.powder_lithium_tiny", 3), Migrate.stack("hbm:item.nugget_arsenic"))));
+	}
+
 
 	public static ElectrolysisMetalRecipe makeBedrockOreProduct(ArrayList<Pair<Object, Integer>> products){
 		ArrayList<MaterialStack> moltenProducts = new ArrayList();

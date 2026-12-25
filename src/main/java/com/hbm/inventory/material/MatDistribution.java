@@ -86,7 +86,7 @@ public class MatDistribution extends SerializableRecipe {
 		registerOre(OreDictManager.ZI.ore(), MAT_ZINC, INGOT.q(2), MAT_STONE, QUART.q(1));
 
 		registerOre(OreDictManager.HEMATITE.ore(), MAT_HEMATITE, INGOT.q(1));
-		registerOre(OreDictManager.MALACHITE.ore(), MAT_MALACHITE, INGOT.q(6));
+		registerOre(OreDictManager.MALACHITE.ore(), MAT_MALACHITE, INGOT.q(4));
 		registerOre(OreDictManager.CONGLOMERATE.ore(), MAT_CONGLOMERATE, INGOT.q(4));
 
 		registerEntry(DictFrame.fromOne(ModBlocks.stone_resource, EnumStoneType.LIMESTONE), MAT_FLUX, DUST.q(10));
