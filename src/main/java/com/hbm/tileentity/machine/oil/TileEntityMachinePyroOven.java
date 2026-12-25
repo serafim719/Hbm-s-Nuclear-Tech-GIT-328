@@ -6,6 +6,7 @@ import java.util.List;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.handler.pollution.PollutionHandler;
 import com.hbm.handler.pollution.PollutionHandler.PollutionType;
+import com.hbm.inventory.FluidStack;
 import com.hbm.inventory.UpgradeManagerNT;
 import com.hbm.inventory.container.ContainerPyroOven;
 import com.hbm.inventory.fluid.Fluids;
@@ -60,9 +61,10 @@ public class TileEntityMachinePyroOven extends TileEntityMachinePolluting implem
 
 	public TileEntityMachinePyroOven() {
 		super(6, 50);
-		tanks = new FluidTank[2];
+		tanks = new FluidTank[3];
 		tanks[0] = new FluidTank(Fluids.NONE, 24_000);
 		tanks[1] = new FluidTank(Fluids.NONE, 24_000);
+		tanks[2] = new FluidTank(Fluids.NONE, 24_000);
 	}
 
 	protected PortDef[] cachedPorts;
@@ -247,12 +249,32 @@ public class TileEntityMachinePyroOven extends TileEntityMachinePolluting implem
 		if(recipe == null) return false; // no matching recipe
 		if(recipe.inputFluid != null && tanks[0].getFill() < recipe.inputFluid.fill) return false; // not enough input fluid
 		if(recipe.inputItem != null && slots[1].stackSize < recipe.inputItem.stacksize) return false; // not enough input item
-		if(recipe.outputFluid != null && recipe.outputFluid.fill + tanks[1].getFill() > tanks[1].getMaxFill() && recipe.outputFluid.type == tanks[1].getTankType()) return false; // too much output fluid
 		if(recipe.outputItem != null && slots[2] != null && recipe.outputItem.stackSize + slots[2].stackSize > slots[2].getMaxStackSize()) return false; // too much output item
 		if(recipe.outputItem != null && slots[2] != null && recipe.outputItem.getItem() != slots[2].getItem()) return false; // output item doesn't match
 		if(recipe.outputItem != null && slots[2] != null && recipe.outputItem.getItemDamage() != slots[2].getItemDamage()) return false; // output meta doesn't match
+		if(!canOutputFluid(recipe.outputFluid, tanks[1])) return false; // first fluid output cannot accept output
+		if(!canOutputFluid(recipe.outputFluid2, tanks[2])) return false; // second fluid output cannot accept output
 
 		return true;
+	}
+
+	protected boolean canOutputFluid(FluidStack fluid, FluidTank tank) {
+		if(fluid == null) return true;
+		if(tank.getTankType() != fluid.type && tank.getFill() > 0) return false;
+		int fill = tank.getTankType() == fluid.type ? tank.getFill() : 0;
+		if(fill + fluid.fill > tank.getMaxFill()) return false;
+		return true;
+	}
+
+	protected void addOutputFluid(FluidStack fluid, FluidTank tank) {
+		if(fluid == null) return;
+		if(tank.getTankType() != fluid.type) {
+			tank.setTankType(fluid.type);
+			tank.withPressure(fluid.pressure);
+		} else if(tank.getFill() == 0) {
+			tank.withPressure(fluid.pressure);
+		}
+		tank.setFill(tank.getFill() + fluid.fill);
 	}
 
 	public void finishRecipe(PyroOvenRecipe recipe) {
@@ -263,10 +285,8 @@ public class TileEntityMachinePyroOven extends TileEntityMachinePolluting implem
 				slots[2].stackSize += recipe.outputItem.stackSize;
 			}
 		}
-		if(recipe.outputFluid != null) {
-			tanks[1].setTankType(recipe.outputFluid.type);
-			tanks[1].setFill(tanks[1].getFill() + recipe.outputFluid.fill);
-		}
+		addOutputFluid(recipe.outputFluid, tanks[1]);
+		addOutputFluid(recipe.outputFluid2, tanks[2]);
 		if(recipe.inputItem != null) {
 			this.decrStackSize(1, recipe.inputItem.stacksize);
 		}
@@ -279,6 +299,7 @@ public class TileEntityMachinePyroOven extends TileEntityMachinePolluting implem
 		super.serialize(buf);
 		tanks[0].serialize(buf);
 		tanks[1].serialize(buf);
+		tanks[2].serialize(buf);
 		buf.writeLong(power);
 		buf.writeBoolean(isVenting);
 		buf.writeBoolean(isProgressing);
@@ -289,6 +310,7 @@ public class TileEntityMachinePyroOven extends TileEntityMachinePolluting implem
 		super.deserialize(buf);
 		tanks[0].deserialize(buf);
 		tanks[1].deserialize(buf);
+		tanks[2].deserialize(buf);
 		power = buf.readLong();
 		isVenting = buf.readBoolean();
 		isProgressing = buf.readBoolean();
@@ -300,6 +322,7 @@ public class TileEntityMachinePyroOven extends TileEntityMachinePolluting implem
 		super.readFromNBT(nbt);
 		this.tanks[0].readFromNBT(nbt, "t0");
 		this.tanks[1].readFromNBT(nbt, "t1");
+		this.tanks[2].readFromNBT(nbt, "t2");
 		this.progress = nbt.getFloat("prog");
 		this.power = nbt.getLong("power");
 	}
@@ -309,6 +332,7 @@ public class TileEntityMachinePyroOven extends TileEntityMachinePolluting implem
 		super.writeToNBT(nbt);
 		this.tanks[0].writeToNBT(nbt, "t0");
 		this.tanks[1].writeToNBT(nbt, "t1");
+		this.tanks[2].writeToNBT(nbt, "t2");
 		nbt.setFloat("prog", progress);
 		nbt.setLong("power", power);
 	}
@@ -353,8 +377,8 @@ public class TileEntityMachinePyroOven extends TileEntityMachinePolluting implem
 	@Override public void setPower(long power) { this.power = power; }
 	@Override public long getMaxPower() { return maxPower; }
 
-	@Override public FluidTank[] getAllTanks() { return new FluidTank[] { tanks[0], tanks[1], smoke }; }
-	@Override public FluidTank[] getSendingTanks() { return new FluidTank[] { tanks[1], smoke }; }
+	@Override public FluidTank[] getAllTanks() { return new FluidTank[] { tanks[0], tanks[1], tanks[2], smoke }; }
+	@Override public FluidTank[] getSendingTanks() { return new FluidTank[] { tanks[1], tanks[2], smoke }; }
 	@Override public FluidTank[] getReceivingTanks() { return new FluidTank[] { tanks[0] }; }
 
 	@Override public Container provideContainer(int ID, EntityPlayer player, World world, int x, int y, int z) { return new ContainerPyroOven(player.inventory, this); }
