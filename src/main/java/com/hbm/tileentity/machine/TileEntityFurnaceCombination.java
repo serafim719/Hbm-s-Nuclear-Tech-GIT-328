@@ -42,10 +42,12 @@ public class TileEntityFurnaceCombination extends TileEntityMachinePolluting imp
 	public static double diffusion = 0.25D;
 	
 	public FluidTank tank;
+	public FluidTank tank2;
 
 	public TileEntityFurnaceCombination() {
 		super(4, 50);
 		this.tank = new FluidTank(Fluids.NONE, 24_000);
+		this.tank2 = new FluidTank(Fluids.NONE, 24_000);
 	}
 	
 	protected PortDef[] cachedPorts;
@@ -69,6 +71,7 @@ public class TileEntityFurnaceCombination extends TileEntityMachinePolluting imp
 			this.wasOn = false;
 			
 			tank.unloadTank(2, 3, slots);
+			tank2.unloadTank(2, 3, slots);
 			
 			if(canSmelt()) {
 				int burn = heat / 100;
@@ -85,6 +88,7 @@ public class TileEntityFurnaceCombination extends TileEntityMachinePolluting imp
 						Pair<ItemStack, FluidStack> pair = CombinationRecipes.getOutput(slots[0]);
 						ItemStack out = pair.getKey();
 						FluidStack fluid = pair.getValue();
+						FluidStack fluid2 = CombinationRecipes.getOutputFluid2(slots[0]);
 						
 						if(out != null)  {
 							if(slots[1] == null) {
@@ -94,13 +98,8 @@ public class TileEntityFurnaceCombination extends TileEntityMachinePolluting imp
 							}
 						}
 						
-						if(fluid != null) {
-							if(tank.getTankType() != fluid.type) {
-								tank.setTankType(fluid.type);
-							}
-							
-							tank.setFill(tank.getFill() + fluid.fill);
-						}
+						addOutputFluid(fluid, tank);
+						addOutputFluid(fluid2, tank2);
 						
 						this.decrStackSize(0, 1);
 					}
@@ -132,6 +131,7 @@ public class TileEntityFurnaceCombination extends TileEntityMachinePolluting imp
 		buf.writeInt(heat);
 		buf.writeInt(progress);
 		tank.serialize(buf);
+		tank2.serialize(buf);
 	}
 	
 	@Override
@@ -141,6 +141,26 @@ public class TileEntityFurnaceCombination extends TileEntityMachinePolluting imp
 		heat = buf.readInt();
 		progress = buf.readInt();
 		tank.deserialize(buf);
+		tank2.deserialize(buf);
+	}
+
+	protected boolean canOutputFluid(FluidStack fluid, FluidTank tank) {
+		if(fluid == null) return true;
+		if(tank.getTankType() != fluid.type && tank.getFill() > 0) return false;
+		int fill = tank.getTankType() == fluid.type ? tank.getFill() : 0;
+		if(fill + fluid.fill > tank.getMaxFill()) return false;
+		return true;
+	}
+
+	protected void addOutputFluid(FluidStack fluid, FluidTank tank) {
+		if(fluid == null) return;
+		if(tank.getTankType() != fluid.type) {
+			tank.setTankType(fluid.type);
+			tank.withPressure(fluid.pressure);
+		} else if(tank.getFill() == 0) {
+			tank.withPressure(fluid.pressure);
+		}
+		tank.setFill(tank.getFill() + fluid.fill);
 	}
 	
 	public boolean canSmelt() {
@@ -151,6 +171,7 @@ public class TileEntityFurnaceCombination extends TileEntityMachinePolluting imp
 		
 		ItemStack out = pair.getKey();
 		FluidStack fluid = pair.getValue();
+		FluidStack fluid2 = CombinationRecipes.getOutputFluid2(slots[0]);
 		
 		if(out != null) {
 			if(slots[1] != null) {
@@ -159,10 +180,8 @@ public class TileEntityFurnaceCombination extends TileEntityMachinePolluting imp
 			}
 		}
 		
-		if(fluid != null) {
-			if(tank.getTankType() != fluid.type && tank.getFill() > 0) return false;
-			if(tank.getTankType() == fluid.type && tank.getFill()  + fluid.fill > tank.getMaxFill()) return false;
-		}
+		if(!canOutputFluid(fluid, tank)) return false;
+		if(!canOutputFluid(fluid2, tank2)) return false;
 		
 		return true;
 	}
@@ -213,6 +232,7 @@ public class TileEntityFurnaceCombination extends TileEntityMachinePolluting imp
 	public void readFromNBT(NBTTagCompound nbt) {
 		super.readFromNBT(nbt);
 		this.tank.readFromNBT(nbt, "tank");
+		this.tank2.readFromNBT(nbt, "tank2");
 		this.progress = nbt.getInteger("prog");
 		this.heat = nbt.getInteger("heat");
 	}
@@ -221,6 +241,7 @@ public class TileEntityFurnaceCombination extends TileEntityMachinePolluting imp
 	public void writeToNBT(NBTTagCompound nbt) {
 		super.writeToNBT(nbt);
 		this.tank.writeToNBT(nbt, "tank");
+		this.tank2.writeToNBT(nbt, "tank2");
 		nbt.setInteger("prog", progress);
 		nbt.setInteger("heat", heat);
 	}
@@ -263,11 +284,11 @@ public class TileEntityFurnaceCombination extends TileEntityMachinePolluting imp
 
 	@Override
 	public FluidTank[] getAllTanks() {
-		return new FluidTank[] {tank};
+		return new FluidTank[] {tank, tank2};
 	}
 
 	@Override
 	public FluidTank[] getSendingTanks() {
-		return new FluidTank[] {tank, smoke, smoke_leaded, smoke_poison};
+		return new FluidTank[] {tank, tank2, smoke, smoke_leaded, smoke_poison};
 	}
 }

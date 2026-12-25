@@ -97,9 +97,13 @@ public class CompatRecipeRegistry {
 
 	/** Either solid or liquid output can be null */
 	public static void registerCombination(AStack input, ItemStack output, FluidStack fluid) {
-		if(output == null && fluid == null) return;
+		registerCombination(input, output, fluid, null);
+	}
+	/** Either solid or liquid outputs can be null, up to two fluid outputs are supported */
+	public static void registerCombination(AStack input, ItemStack output, FluidStack fluid, FluidStack fluid2) {
+		if(output == null && fluid == null && fluid2 == null) return;
 		Object o = input instanceof OreDictStack ? ((OreDictStack) input).name : input;
-		CombinationRecipes.recipes.put(o, new Pair(output, fluid));
+		CombinationRecipes.addRecipe(o, output, fluid, fluid2);
 	}
 
 	/** Numeric IDs are now unused, names need to be unique! */
@@ -162,6 +166,10 @@ public class CompatRecipeRegistry {
 
 	public static void registerPyro(FluidStack inputFluid, AStack inputItem, FluidStack outputFluid, ItemStack outputItem, int duration) {
 		PyroOvenRecipes.recipes.add(new PyroOvenRecipe(duration).in(inputFluid).in(inputItem).out(outputFluid).out(outputItem));
+	}
+	/** Pyrolysis oven recipe with two fluid outputs */
+	public static void registerPyro(FluidStack inputFluid, AStack inputItem, FluidStack outputFluid, FluidStack outputFluid2, ItemStack outputItem, int duration) {
+		PyroOvenRecipes.recipes.add(new PyroOvenRecipe(duration).in(inputFluid).in(inputItem).out(outputFluid).out2(outputFluid2).out(outputItem));
 	}
 
 	/** Registers a pyro oven recipe based on the standardized fluid to solid fuel values */
