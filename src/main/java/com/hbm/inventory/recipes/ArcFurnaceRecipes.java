@@ -116,6 +116,7 @@ public class ArcFurnaceRecipes extends SerializableRecipe {
 		registerFurnaceSmeltables();
 	
 		registerMigratedRecipes1();
+		removeObsoleteRecipes();
 	}
 
 	private void registerMigratedRecipes1() {
@@ -375,5 +376,14 @@ public class ArcFurnaceRecipes extends SerializableRecipe {
 			this.solidOutput = output;
 			return this;
 		}
+	}
+
+	private void removeObsoleteRecipes() {
+		replace(Migrate.comp("hbm:item.bedrock_ore", 1, 4366));
+		replace(Migrate.comp("hbm:item.bedrock_ore", 1, 2842));
+		replace(Migrate.comp("hbm:item.bedrock_ore", 1, 5414));
+		replace(Migrate.ore("shellStainlessSteel", 1));
+		replace(Migrate.ore("ntmpipeStainlessSteel", 1));
+		replace(Migrate.ore("blockStainlessSteel", 1));
 	}
 }

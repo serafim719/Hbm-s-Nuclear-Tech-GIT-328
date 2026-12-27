@@ -121,6 +121,24 @@ public abstract class GenericRecipes<T extends GenericRecipe> extends Serializab
 		this.register(recipe);
 	}
 
+	/** Removes a recipe by name, including its pool and auto-switch entries. */
+	public void removeRecipe(String name) {
+		T old = this.recipeNameMap.remove(name);
+		nameToRecipeGlobal.remove(name);
+		if(old == null) return;
+		this.recipeOrderedList.remove(old);
+		if(old.autoSwitchGroup != null) {
+			List<GenericRecipe> group = this.autoSwitchGroups.get(old.autoSwitchGroup);
+			if(group != null) group.remove(old);
+		}
+		if(old.blueprintPools != null) {
+			for(String pool : old.blueprintPools) {
+				List<String> names = blueprintPools.get(pool);
+				if(names != null) names.remove(name);
+			}
+		}
+	}
+
 	@Override
 	public void readRecipe(JsonElement element) {
 		JsonObject obj = (JsonObject) element;

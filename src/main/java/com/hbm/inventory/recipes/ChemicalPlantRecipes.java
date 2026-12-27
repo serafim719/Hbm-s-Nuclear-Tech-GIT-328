@@ -589,6 +589,7 @@ public class ChemicalPlantRecipes extends GenericRecipes<GenericRecipe> {
 	
 		registerMigratedRecipes1();
 		registerMigratedRecipes2();
+		removeObsoleteRecipes();
 	}
 
 	private void registerMigratedRecipes1() {
@@ -659,5 +660,9 @@ public class ChemicalPlantRecipes extends GenericRecipes<GenericRecipe> {
 		}
 
 		return recipes;
+	}
+
+	private void removeObsoleteRecipes() {
+		removeRecipe("chem.rocketfuel");
 	}
 }

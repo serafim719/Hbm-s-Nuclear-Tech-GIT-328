@@ -139,6 +139,7 @@ public class MixerRecipes extends SerializableRecipe {
 		register(Fluids.BITUMEN, new MixerRecipe(50, 20).setSolid(new OreDictStack(ANY_TAR.any())));
 	
 		registerMigratedRecipes1();
+		removeObsoleteRecipes();
 	}
 
 	private void registerMigratedRecipes1() {
@@ -351,5 +352,11 @@ public class MixerRecipes extends SerializableRecipe {
 		protected MixerRecipe setStack1(FluidStack stack) { input1 = stack; return this; }
 		protected MixerRecipe setStack2(FluidStack stack) { input2 = stack; return this; }
 		protected MixerRecipe setSolid(AStack stack) { solidInput = stack; return this; }
+	}
+
+	private void removeObsoleteRecipes() {
+		recipes.remove(Migrate.fluidType("OXYHYDROGEN"));
+		recipes.remove(Migrate.fluidType("ETHANOL"));
+		recipes.remove(Migrate.fluidType("ELBOWGREASE"));
 	}
 }

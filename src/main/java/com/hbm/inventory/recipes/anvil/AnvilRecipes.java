@@ -59,6 +59,13 @@ public class AnvilRecipes extends SerializableRecipe {
 		constructionRecipes.add(recipe);
 	}
 
+	/** Removes all construction recipes with the same output list. */
+	public static void removeRecipe(AnvilConstructionRecipe recipe) {
+		for(int i = constructionRecipes.size() - 1; i >= 0; i--) {
+			if(sameOutputs(constructionRecipes.get(i).output, recipe.output)) constructionRecipes.remove(i);
+		}
+	}
+
 	private static boolean sameOutputs(List<AnvilOutput> a, List<AnvilOutput> b) {
 		if(a.size() != b.size()) return false;
 		for(int i = 0; i < a.size(); i++) {
@@ -199,6 +206,7 @@ public class AnvilRecipes extends SerializableRecipe {
 	
 		registerMigratedRecipes1();
 		registerMigratedRecipes2();
+		removeObsoleteRecipes();
 	}
 
 	private static void registerMigratedRecipes1() {
@@ -1255,5 +1263,14 @@ public class AnvilRecipes extends SerializableRecipe {
 		writer.name("tierUpper").value(rec.tierUpper);
 
 		writer.name("overlay").value(rec.overlay.name());
+	}
+
+	private static void removeObsoleteRecipes() {
+		removeRecipe(new AnvilConstructionRecipe(Migrate.astacks(Migrate.comp("hbm:tile.heater_oven", 1, 0)), Migrate.pairs(Migrate.pair(Migrate.stack("hbm:item.ingot_firebrick", 16, 0), 1.0F), Migrate.pair(Migrate.stack("hbm:item.ingot_copper", 8, 0), 1.0F))).setTierRange(2, -1).setOverlay(OverlayType.RECYCLING));
+		removeRecipe(new AnvilConstructionRecipe(Migrate.astacks(Migrate.comp("hbm:tile.rbmk_rod", 1, 0)), Migrate.pairs(Migrate.pair(Migrate.stack("hbm:tile.rbmk_blank", 1, 0), 1.0F), Migrate.pair(Migrate.stack("hbm:item.shell", 2, 30), 1.0F))).setTierRange(4, -1).setOverlay(OverlayType.RECYCLING));
+		removeRecipe(new AnvilConstructionRecipe(Migrate.astacks(Migrate.comp("hbm:tile.rbmk_rod_mod", 1, 0)), Migrate.pairs(Migrate.pair(Migrate.stack("hbm:tile.rbmk_rod", 1, 0), 1.0F), Migrate.pair(Migrate.stack("hbm:tile.block_graphite", 4, 0), 1.0F), Migrate.pair(Migrate.stack("hbm:item.nugget_bismuth", 4, 0), 1.0F))).setTierRange(4, -1).setOverlay(OverlayType.RECYCLING));
+		removeRecipe(new AnvilConstructionRecipe(Migrate.astacks(Migrate.comp("hbm:tile.rbmk_boiler", 1, 0)), Migrate.pairs(Migrate.pair(Migrate.stack("hbm:tile.rbmk_blank", 1, 0), 1.0F), Migrate.pair(Migrate.stack("hbm:item.pipe", 6, 2900), 1.0F), Migrate.pair(Migrate.stack("hbm:item.shell", 2, 2900), 1.0F))).setTierRange(4, -1).setOverlay(OverlayType.RECYCLING));
+		removeRecipe(new AnvilConstructionRecipe(Migrate.astacks(Migrate.comp("hbm:tile.rbmk_cooler", 1, 0)), Migrate.pairs(Migrate.pair(Migrate.stack("hbm:tile.rbmk_blank", 1, 0), 1.0F), Migrate.pair(Migrate.stack("hbm:tile.steel_grate", 4, 0), 1.0F), Migrate.pair(Migrate.stack("hbm:item.plate_polymer", 4, 0), 1.0F))).setTierRange(4, -1).setOverlay(OverlayType.RECYCLING));
+		removeRecipe(new AnvilConstructionRecipe(Migrate.astacks(Migrate.comp("hbm:tile.machine_reactor_small", 1, 0)), Migrate.pairs(Migrate.pair(Migrate.stack("hbm:item.ingot_steel", 8, 0), 1.0F), Migrate.pair(Migrate.stack("hbm:item.ingot_tcalloy", 4, 0), 1.0F), Migrate.pair(Migrate.stack("hbm:item.motor_desh", 2, 0), 1.0F), Migrate.pair(Migrate.stack("hbm:item.ingot_boron", 5, 0), 1.0F), Migrate.pair(Migrate.stack("hbm:item.plate_lead", 8, 0), 1.0F), Migrate.pair(Migrate.stack("hbm:item.crt_display", 3, 0), 1.0F), Migrate.pair(Migrate.stack("hbm:item.circuit", 1, 9), 1.0F), Migrate.pair(Migrate.stack("hbm:item.circuit", 1, 9), 0.5F))).setTierRange(4, -1).setOverlay(OverlayType.RECYCLING));
 	}
 }

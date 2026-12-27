@@ -60,6 +60,7 @@ public class CrackingRecipes extends SerializableRecipe {
 		cracking.put(Fluids.BIOGAS,				new Pair(new FluidStack(Fluids.PETROLEUM,		20),				new FluidStack(Fluids.AROMATICS,	20)));
 		cracking.put(Fluids.CBENZ,				new Pair(new FluidStack(Fluids.AROMATICS,	50),					new FluidStack(Fluids.CHLORINE,	30)));
 
+		removeObsoleteRecipes();
 	}
 	
 	
@@ -131,5 +132,9 @@ public class CrackingRecipes extends SerializableRecipe {
 		writer.name("input").value(rec.getKey().getName());
 		writer.name("output1"); this.writeFluidStack(rec.getValue().getKey(), writer);
 		writer.name("output2"); this.writeFluidStack(rec.getValue().getValue(), writer);
+	}
+
+	private void removeObsoleteRecipes() {
+		cracking.remove(Migrate.fluidType("ELBOWGREASE"));
 	}
 }

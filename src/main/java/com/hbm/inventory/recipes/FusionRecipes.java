@@ -121,6 +121,7 @@ public class FusionRecipes extends GenericRecipes<FusionRecipe> {
 				.outputItems(new ItemStack(ModItems.powder_gold))); // eough
 	
 		registerMigratedRecipes1();
+		removeObsoleteRecipes();
 	}
 
 	private void registerMigratedRecipes1() {
@@ -176,5 +177,9 @@ public class FusionRecipes extends GenericRecipes<FusionRecipe> {
 		writer.name("r").value(recipe.r);
 		writer.name("g").value(recipe.g);
 		writer.name("b").value(recipe.b);
+	}
+
+	private void removeObsoleteRecipes() {
+		removeRecipe("fus.th4");
 	}
 }

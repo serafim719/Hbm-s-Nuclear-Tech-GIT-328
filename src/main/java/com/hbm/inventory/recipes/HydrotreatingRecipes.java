@@ -76,6 +76,7 @@ public class HydrotreatingRecipes extends SerializableRecipe {
 				new FluidStack(Fluids.VINYL, 50),
 				new FluidStack(Fluids.CHLORINE, 20)
 			));
+		removeObsoleteRecipes();
 	} 
 	
 	
@@ -136,5 +137,9 @@ public class HydrotreatingRecipes extends SerializableRecipe {
 	@Override
 	public void deleteRecipes() {
 		recipes.clear();
+	}
+
+	private void removeObsoleteRecipes() {
+		recipes.remove(Migrate.fluidType("CHLOROETHANE"));
 	}
 }

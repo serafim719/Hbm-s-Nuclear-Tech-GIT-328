@@ -48,6 +48,7 @@ public class FractionRecipes extends SerializableRecipe {
 
 	
 		registerMigratedRecipes1();
+		removeObsoleteRecipes();
 	}
 
 	private void registerMigratedRecipes1() {
@@ -113,5 +114,9 @@ public class FractionRecipes extends SerializableRecipe {
 		writer.name("input").value(rec.getKey().getName());
 		writer.name("output1"); this.writeFluidStack(rec.getValue().getKey(), writer);
 		writer.name("output2"); this.writeFluidStack(rec.getValue().getValue(), writer);
+	}
+
+	private void removeObsoleteRecipes() {
+		fractions.remove(Migrate.fluidType("CONGLOMERA"));
 	}
 }

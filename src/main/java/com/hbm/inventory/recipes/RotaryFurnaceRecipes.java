@@ -54,6 +54,7 @@ public class RotaryFurnaceRecipes extends SerializableRecipe {
 		recipes.add(new RotaryFurnaceRecipe(new MaterialStack(MAT_TITANIUM, INGOT.q(4)), 40, 100, new FluidStack(Fluids.TITANIUM_TETRACHLORIDE, 1_000), new ComparableStack(ModItems.powder_flux, 1)));
 	
 		registerMigratedRecipes1();
+		removeObsoleteRecipes();
 	}
 
 	private void registerMigratedRecipes1() {
@@ -148,6 +149,14 @@ public class RotaryFurnaceRecipes extends SerializableRecipe {
 		recipes.add(recipe);
 	}
 
+	/** Removes recipes with the same ingredients and input fluid type. */
+	public static void removeRecipe(RotaryFurnaceRecipe recipe) {
+		for(int i = recipes.size() - 1; i >= 0; i--) {
+			RotaryFurnaceRecipe old = recipes.get(i);
+			if(sameFluid(old.fluid, recipe.fluid) && sameIngredients(old.ingredients, recipe.ingredients)) recipes.remove(i);
+		}
+	}
+
 	private static boolean sameFluid(FluidStack a, FluidStack b) {
 		if(a == null || b == null) return a == b;
 		return a.type == b.type;
@@ -226,5 +235,9 @@ public class RotaryFurnaceRecipes extends SerializableRecipe {
 		public RotaryFurnaceRecipe(MaterialStack output, int duration, int steam, AStack... ingredients) {
 			this(output, duration, steam, null, ingredients);
 		}
+	}
+
+	private void removeObsoleteRecipes() {
+		removeRecipe(new RotaryFurnaceRecipe(Migrate.material("Aluminum", 144), 100, 400, Migrate.fluid("SODIUM_ALUMINATE", 150)));
 	}
 }

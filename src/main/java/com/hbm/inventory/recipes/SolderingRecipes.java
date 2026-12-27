@@ -1180,6 +1180,7 @@ public class SolderingRecipes extends SerializableRecipe {
 		registerMigratedRecipes1();
 		registerMigratedRecipes2();
 		registerMigratedRecipes3();
+		removeObsoleteRecipes();
 	}
 
 	private void registerMigratedRecipes1() {
@@ -1428,5 +1429,23 @@ public class SolderingRecipes extends SerializableRecipe {
 		public SolderingRecipe(ItemStack output, int duration, long consumption, AStack[] toppings, AStack[] pcb, AStack[] solder) {
 			this(output, duration, consumption, null, toppings, pcb, solder);
 		}
+	}
+
+	private void removeObsoleteRecipes() {
+		replaceByOutput(Migrate.stack("hbm:item.circuit", 1, 12));
+		replaceByOutput(Migrate.stack("hbm:item.circuit", 1, 18));
+		replaceByOutput(Migrate.stack("hbm:item.circuit", 1, 16));
+		replaceByOutput(Migrate.stack("hbm:item.circuit", 1, 17));
+		replaceByOutput(Migrate.stack("hbm:item.circuit", 1, 20));
+		replaceByOutput(Migrate.stack("hbm:item.upgrade_speed_2", 1, 0));
+		replaceByOutput(Migrate.stack("hbm:item.upgrade_speed_3", 1, 0));
+		replaceByOutput(Migrate.stack("hbm:item.upgrade_effect_2", 1, 0));
+		replaceByOutput(Migrate.stack("hbm:item.upgrade_effect_3", 1, 0));
+		replaceByOutput(Migrate.stack("hbm:item.upgrade_power_2", 1, 0));
+		replaceByOutput(Migrate.stack("hbm:item.upgrade_power_3", 1, 0));
+		replaceByOutput(Migrate.stack("hbm:item.upgrade_fortune_2", 1, 0));
+		replaceByOutput(Migrate.stack("hbm:item.upgrade_fortune_3", 1, 0));
+		replaceByOutput(Migrate.stack("hbm:item.upgrade_afterburn_2", 1, 0));
+		replaceByOutput(Migrate.stack("hbm:item.upgrade_afterburn_3", 1, 0));
 	}
 }

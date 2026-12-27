@@ -198,6 +198,7 @@ public class ArcWelderRecipes extends SerializableRecipe {
 		}
 	
 		registerMigratedRecipes1();
+		removeObsoleteRecipes();
 	}
 
 	private void registerMigratedRecipes1() {
@@ -350,5 +351,10 @@ public class ArcWelderRecipes extends SerializableRecipe {
 		public ArcWelderRecipe(ItemStack output, int duration, long consumption, AStack... ingredients) {
 			this(output, duration, consumption, null, ingredients);
 		}
+	}
+
+	private void removeObsoleteRecipes() {
+		replaceByOutput(Migrate.stack("hbm:tile.machine_xenon_thruster", 1, 0));
+		replaceByOutput(Migrate.stack("hbm:item.insert_cmb", 1, 0));
 	}
 }

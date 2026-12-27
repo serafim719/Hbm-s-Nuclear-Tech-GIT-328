@@ -330,6 +330,7 @@ public class CrystallizerRecipes extends SerializableRecipe {
 		registerMigratedRecipes44();
 		registerMigratedRecipes45();
 		registerMigratedRecipes46();
+		removeObsoleteRecipes();
 	}
 
 	private void registerMigratedRecipes1() {
@@ -1504,6 +1505,10 @@ public class CrystallizerRecipes extends SerializableRecipe {
 	/** Removes the recipe for the given input and acid type. */
 	public static void removeRecipe(AStack input, FluidType fluid) {
 		recipes.remove(new Pair(input, fluid));
+		for(Pair<AStack, FluidType> key : recipes.keySet()) {
+			if(key.getKey().equals(input)) return;
+		}
+		amounts.remove(input);
 	}
 
 	public static class CrystallizerRecipe {
@@ -1589,5 +1594,9 @@ public class CrystallizerRecipes extends SerializableRecipe {
 	@Override
 	public String getComment() {
 		return "The acidizer also supports stack size requirements for input items, eg. the cadmium recipe requires 10 willow leaves.";
+	}
+
+	private void removeObsoleteRecipes() {
+		removeRecipe(Migrate.comp("hbm:item.powder_calcium", 1, 0), Migrate.fluidType("REDMUD"));
 	}
 }

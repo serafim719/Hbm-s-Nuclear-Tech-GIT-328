@@ -139,6 +139,7 @@ public class CrucibleRecipes extends GenericRecipes<CrucibleRecipe> {
 		registerMoldsForNEI();
 	
 		registerMigratedRecipes1();
+		removeObsoleteRecipes();
 	}
 
 	private void registerMigratedRecipes1() {
@@ -286,5 +287,10 @@ public class CrucibleRecipes extends GenericRecipes<CrucibleRecipe> {
 				}
 			}
 		}
+	}
+
+	private void removeObsoleteRecipes() {
+		removeRecipe("crucible.abronze");
+		removeRecipe("crucible.arse");
 	}
 }

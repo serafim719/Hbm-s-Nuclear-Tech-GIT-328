@@ -1161,6 +1161,7 @@ public class AssemblyMachineRecipes extends GenericRecipes<GenericRecipe> {
 		registerMigratedRecipes5();
 		registerMigratedRecipes6();
 		registerMigratedRecipes7();
+		removeObsoleteRecipes();
 	}
 
 	private void registerMigratedRecipes1() {
@@ -2395,5 +2396,35 @@ public class AssemblyMachineRecipes extends GenericRecipes<GenericRecipe> {
 		}
 
 		return recipes;
+	}
+
+	private void removeObsoleteRecipes() {
+		removeRecipe("ass.chip");
+		removeRecipe("ass.chipBismoid");
+		removeRecipe("ass.chipQuantum");
+		removeRecipe("ass.atomicClock");
+		removeRecipe("ass.analogAlt");
+		removeRecipe("ass.factorioChip");
+		removeRecipe("ass.atomicClockAlt");
+		removeRecipe("ass.gasChip");
+		removeRecipe("ass.hfChip");
+		removeRecipe("ass.moxer");
+		removeRecipe("ass.bat9k");
+		removeRecipe("ass.overdrive1");
+		removeRecipe("ass.overdrive2");
+		removeRecipe("ass.overdrive3");
+		removeRecipe("ass.alclad");
+		removeRecipe("ass.titaniumconstruction");
+		removeRecipe("ass.airscrubber");
+		removeRecipe("ass.htr3");
+		removeRecipe("ass.mp_fuselage_10_xenon");
+		removeRecipe("ass.packagehbmfluid.hydrogen_gas");
+		removeRecipe("ass.unpackagehbmfluid.hydrogen_gas");
+		removeRecipe("ass.packagehbmfluid.oxygen_gas");
+		removeRecipe("ass.unpackagehbmfluid.oxygen_gas");
+		removeRecipe("ass.packagehbmfluid.bromine_solution");
+		removeRecipe("ass.unpackagehbmfluid.bromine_solution");
+		removeRecipe("ass.packagehbmfluid.hematite_solution");
+		removeRecipe("ass.unpackagehbmfluid.hematite_solution");
 	}
 }

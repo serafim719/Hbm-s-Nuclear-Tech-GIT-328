@@ -138,6 +138,7 @@ public class PressRecipes extends SerializableRecipe {
 		}
 	
 		registerMigratedRecipes1();
+		removeObsoleteRecipes();
 	}
 
 	private void registerMigratedRecipes1() {
@@ -189,5 +190,9 @@ public class PressRecipes extends SerializableRecipe {
 	@Override
 	public void deleteRecipes() {
 		recipes.clear();
+	}
+
+	private void removeObsoleteRecipes() {
+		recipes.remove(new Pair<AStack, StampType>(Migrate.ore("billetGalliumArsenide", 1), StampType.valueOf("CIRCUIT")));
 	}
 }
